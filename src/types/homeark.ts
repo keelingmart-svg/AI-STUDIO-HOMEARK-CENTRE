@@ -183,3 +183,31 @@ export interface HomeArkConfigState {
   howlVerification: HowlVerificationItem[];
   verificationGates: VerificationGate[];
 }
+
+export interface Win32DisplayInfo {
+  id: number;
+  label: string;
+  width: number;
+  height: number;
+  scaleFactor: number;
+  primary: boolean;
+}
+
+export interface HomeArkWin32Bridge {
+  platform: string;
+  arch: string;
+  isWin32Desktop: boolean;
+  windowControl: (
+    action: 'minimize' | 'maximize' | 'close' | 'windowed' | 'fullscreen' | 'overlay' | 'ambient'
+  ) => Promise<{ok: boolean; error?: string}>;
+  openDriveH: () => Promise<{ok: boolean; error: string | null}>;
+  getDisplays: () => Promise<Win32DisplayInfo[]>;
+  getAutoStart: () => Promise<{openAtLogin: boolean}>;
+  setAutoStart: (enabled: boolean) => Promise<{openAtLogin: boolean}>;
+}
+
+declare global {
+  interface Window {
+    homearkWin32?: HomeArkWin32Bridge;
+  }
+}

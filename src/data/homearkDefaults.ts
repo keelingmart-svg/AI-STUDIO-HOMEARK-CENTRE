@@ -322,7 +322,7 @@ export const DEFAULT_VERIFICATION_GATES: VerificationGate[] = [
     title: 'Offline operation with internet disconnected',
     category: 'connectivity',
     status: 'unverified',
-    evidence: 'Verify PWA shell and local A.R.K. operation with WAN disconnected.',
+    evidence: 'Verify Win32 desktop app and local A.R.K. operation with WAN disconnected.',
   },
   {
     id: 'gate-cloud-isolation',
@@ -378,7 +378,7 @@ export const DEFAULT_VERIFICATION_GATES: VerificationGate[] = [
     title: 'Windows startup and recovery',
     category: 'recovery',
     status: 'unverified',
-    evidence: 'Verify Windows 11 PWA installation, startup, high-DPI, and multi-monitor recovery.',
+    evidence: 'Verify Win32 NSIS installer, Windows login startup, system tray, high-DPI, and multi-monitor recovery.',
   },
   {
     id: 'gate-gpu-usage',
@@ -414,7 +414,7 @@ export const MASTER_ROADMAP: RoadmapMilestone[] = [
     title: 'HomeArk Command — HUD, Dual Intelligence & Security Isolation',
     status: 'in_progress',
     summary:
-      'Installable Windows 11 PWA HUD, Datapad colourways, isolated A.R.K./N.O.V.A. contexts, Cloud Isolation switch, Howl hub, and setup wizard.',
+      'Windows 11 Win32 desktop app (Electron NSIS .exe), Datapad colourways, isolated A.R.K./N.O.V.A. contexts, Cloud Isolation switch, Howl hub, and setup wizard.',
   },
   {
     id: 'rm-command-verify',
@@ -436,28 +436,21 @@ export const MASTER_ROADMAP: RoadmapMilestone[] = [
 
 export const ENGINEERING_COMPARISON = [
   {
-    approach: 'Installable Windows 11 PWA + Local Bridge (Selected)',
-    footprint: 'Low (shared Chromium/Edge runtime)',
-    offlineSupport: 'Service Worker app cache + LAN Ollama bridge',
-    securityModel: 'Browser sandbox; zero arbitrary OS shell execution',
-    maintenance: 'Reuses web/React UI patterns cleanly',
+    approach: 'Electron Win32 x64 Desktop Shell (Selected)',
+    footprint: 'Medium (bundled Chromium + embedded local Node server)',
+    offlineSupport: 'Full offline Win32 app, system tray, always-on-top overlay, H:\\ Explorer launch',
+    securityModel: 'contextIsolation: true, sandbox: true, nodeIntegration: false, zero shell exec',
+    maintenance: 'Direct React/Howl web component reuse with NSIS .exe installer',
   },
   {
     approach: 'Tauri',
     footprint: 'Very Low (WebView2 + Rust backend)',
     offlineSupport: 'Supports bundled local binaries (Whisper.cpp/Piper)',
     securityModel: 'Capability-scoped IPC commands',
-    maintenance: 'Requires Rust toolchain and Windows installer signing',
+    maintenance: 'Requires Rust toolchain and MSVC Build Tools on Windows',
   },
   {
-    approach: 'Electron',
-    footprint: 'High (bundled Chromium + Node runtime)',
-    offlineSupport: 'Direct local process & drive access',
-    securityModel: 'Larger footprint; requires strict contextIsolation',
-    maintenance: 'Direct web component reuse with heavier packaging',
-  },
-  {
-    approach: 'Native Windows',
+    approach: 'Native Windows (WinUI 3 / C#)',
     footprint: 'Low (native OS runtime)',
     offlineSupport: 'Direct Windows 11 shell and H: drive integration',
     securityModel: 'Native Windows security boundary',

@@ -264,7 +264,18 @@ export const ServicesGridView: React.FC<ServicesGridViewProps> = ({
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 ) : svc.embedPolicy === 'native-local' ? (
-                  <span className="font-mono text-xs hud-primary-text">Explorer → H:\</span>
+                  typeof window !== 'undefined' && window.homearkWin32?.isWin32Desktop ? (
+                    <button
+                      type="button"
+                      onClick={() => window.homearkWin32?.openDriveH()}
+                      className="inline-flex items-center gap-1.5 border hud-border-strong px-3 py-1.5 text-xs font-semibold hud-primary-text hover:bg-white/5 whitespace-nowrap cursor-pointer"
+                    >
+                      <HardDrive className="h-3 w-3" />
+                      <span>Open H:\ in Explorer</span>
+                    </button>
+                  ) : (
+                    <span className="font-mono text-xs hud-primary-text">Win32 → Explorer H:\</span>
+                  )
                 ) : (
                   <button
                     type="button"

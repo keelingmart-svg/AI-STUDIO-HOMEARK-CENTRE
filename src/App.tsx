@@ -24,10 +24,10 @@ import {HolographicCore} from './components/HolographicCore';
 import {HowlHubView} from './components/HowlHubView';
 import {KnowledgeEmergencyView} from './components/KnowledgeEmergencyView';
 import {OfflineIndicator} from './components/OfflineIndicator';
-import {PWAInstallButton} from './components/PWAInstallButton';
 import {SecurityAuditView} from './components/SecurityAuditView';
 import {ServicesGridView} from './components/ServicesGridView';
 import {SetupRoadmapView} from './components/SetupRoadmapView';
+import {Win32DesktopButton} from './components/Win32DesktopButton';
 import {useHomeArkStore} from './hooks/useHomeArkStore';
 import {useVoiceEngine} from './hooks/useVoiceEngine';
 import type {
@@ -97,6 +97,10 @@ export default function App() {
   const setDisplayMode = useCallback(
     (mode: HudDisplayMode) => {
       setConfig((prev) => ({...prev, displayMode: mode}));
+      if (typeof window !== 'undefined' && window.homearkWin32?.isWin32Desktop) {
+        window.homearkWin32.windowControl(mode).catch(() => {});
+        return;
+      }
       if (mode === 'fullscreen' && document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(() => {});
       } else if (mode !== 'fullscreen' && document.fullscreenElement) {
@@ -627,9 +631,15 @@ export default function App() {
   return (
     <div className="min-h-screen hud-bg hud-grid-bg text-slate-100 flex flex-col">
       {/* Top Bar Contract: Strict 3 Zones (Wordmark — Core Nav — Primary Action) */}
-      <header className="sticky top-0 z-30 h-14 border-b hud-border hud-surface px-4 lg:px-6 flex items-center justify-between gap-8">
+      <header
+        className="sticky top-0 z-30 h-14 border-b hud-border hud-surface px-4 lg:px-6 flex items-center justify-between gap-8"
+        style={{WebkitAppRegion: 'drag'} as React.CSSProperties}
+      >
         {/* Zone 1: Single-line Brand Wordmark */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div
+          className="flex items-center gap-3 shrink-0"
+          style={{WebkitAppRegion: 'no-drag'} as React.CSSProperties}
+        >
           <button
             type="button"
             onClick={() => setMobileNavOpen((o) => !o)}
@@ -648,7 +658,10 @@ export default function App() {
         </div>
 
         {/* Zone 2: 5 concise single-line text nav links */}
-        <nav className="hidden xl:flex items-center gap-6 text-xs font-medium text-slate-300">
+        <nav
+          className="hidden xl:flex items-center gap-6 text-xs font-medium text-slate-300"
+          style={{WebkitAppRegion: 'no-drag'} as React.CSSProperties}
+        >
           {[
             {id: 'command' as HudSection, label: 'Command'},
             {id: 'intelligence' as HudSection, label: 'Dual AI'},
@@ -671,9 +684,12 @@ export default function App() {
           ))}
         </nav>
 
-        {/* Zone 3: Single Primary Action (Install Windows PWA / Standalone Hidden) */}
-        <div className="flex items-center gap-3 shrink-0">
-          <PWAInstallButton />
+        {/* Zone 3: Single Primary Action (Win32 Desktop Window Controls / Win32 Installer) */}
+        <div
+          className="flex items-center gap-3 shrink-0"
+          style={{WebkitAppRegion: 'no-drag'} as React.CSSProperties}
+        >
+          <Win32DesktopButton />
         </div>
       </header>
 

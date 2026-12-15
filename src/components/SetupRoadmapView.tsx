@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   CheckCircle2,
   Circle,
@@ -10,8 +10,8 @@ import {
   Wrench,
 } from 'lucide-react';
 import {ENGINEERING_COMPARISON, MASTER_ROADMAP} from '../data/homearkDefaults';
-import type {HomeArkConfigState, VerificationGate} from '../types/homeark';
-import {PWAInstallButton} from './PWAInstallButton';
+import type {HomeArkConfigState, VerificationGate, Win32DisplayInfo} from '../types/homeark';
+import {Win32DesktopButton} from './Win32DesktopButton';
 
 interface SetupRoadmapViewProps {
   config: HomeArkConfigState;
@@ -23,9 +23,9 @@ interface SetupRoadmapViewProps {
 }
 
 const ARCHITECTURE_DIAGRAM = `┌─────────────────────────────────────────────────────────────────────────┐
-│               WINDOWS 11 WORKSTATION (INSTALLABLE PWA HUD)              │
-│  [Standalone App Window]  [Service Worker Offline Cache]  [Multi-Mon]   │
-│  [Datapad Themes: Data / Imperial / Scout]   [Full / Overlay / Ambient] │
+│               WINDOWS 11 WORKSTATION (WIN32 ELECTRON APP)               │
+│  [NSIS x64 Installer]  [System Tray]  [Always-On-Top Overlay]  [H:\\]   │
+│  [Datapad Themes: Data / Imperial / Scout]   [High-DPI Multi-Monitor]   │
 ├──────────────────────────────┬──────────────────────────────────────────┤
 │   A.R.K. (LOCAL CONTEXT)     │     N.O.V.A. (ISOLATED ONLINE CONTEXT)   │
 │   • Isolated History Store   │     • Cloud Isolation Switch (ON by def) │
@@ -55,6 +55,25 @@ export const SetupRoadmapView: React.FC<SetupRoadmapViewProps> = ({
 }) => {
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3 | 4>(1);
   const [checkpointSavedBanner, setCheckpointSavedBanner] = useState(false);
+  const [win32Displays, setWin32Displays] = useState<Win32DisplayInfo[]>([]);
+  const [win32AutoStart, setWin32AutoStart] = useState(false);
+
+  const isWin32Desktop = typeof window !== 'undefined' && Boolean(window.homearkWin32?.isWin32Desktop);
+
+  useEffect(() => {
+    if (!isWin32Desktop || !window.homearkWin32) return;
+    window.homearkWin32.getDisplays().then(setWin32Displays).catch(() => {});
+    window.homearkWin32
+      .getAutoStart()
+      .then((res) => setWin32AutoStart(res.openAtLogin))
+      .catch(() => {});
+  }, [isWin32Desktop]);
+
+  const toggleAutoStart = async (next: boolean) => {
+    if (!window.homearkWin32) return;
+    const res = await window.homearkWin32.setAutoStart(next);
+    setWin32AutoStart(res.openAtLogin);
+  };
 
   const probeable = config.services.filter((s) => s.probeable);
   const onlineCount = probeable.filter((s) => s.status === 'online').length;
@@ -77,7 +96,7 @@ export const SetupRoadmapView: React.FC<SetupRoadmapViewProps> = ({
           <div className="flex items-center gap-2">
             <Wrench className="h-4 w-4 hud-primary-text" />
             <h2 className="font-display text-lg font-semibold">
-              Windows 11 Workstation Installation & Bridge Wizard
+              Windows 11 Win32 Installation & Bridge Wizard
             </h2>
           </div>
           <div className="flex items-center gap-1 border hud-border p-1">
@@ -99,24 +118,65 @@ export const SetupRoadmapView: React.FC<SetupRoadmapViewProps> = ({
         </div>
 
         {wizardStep === 1 && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-8 space-y-3 text-sm text-slate-300">
               <h3 className="font-display text-base font-semibold text-slate-100">
-                1. Install HomeArk Command as a Native Windows 11 App (PWA)
+                1. Build & Install HomeArk Command Win32 App (Windows 11 x64)
               </h3>
               <p className="text-xs leading-relaxed">
-                Installing HomeArk Command via Microsoft Edge or Google Chrome gives you a dedicated
-                borderless desktop window, taskbar pinning, multi-monitor persistence, and offline
-                Service Worker startup even when your internet connection is down.
+                HomeArk Command packages as a standalone Win32 x64 desktop application with an NSIS
+                installer (<span className="font-mono text-slate-100">HomeArk-Command-Setup-*.exe</span>),
+                frameless Datapad window, Windows system tray, always-on-top Desktop Overlay mode,
+                multi-monitor DPI support, and direct <span className="font-mono text-slate-100">H:\</span>{' '}
+                Explorer integration.
               </p>
               <ol className="list-decimal pl-5 space-y-1.5 text-xs text-slate-200">
-                <li>Ensure Tailscale is active on your Windows 11 workstation (node 100.89.5.69).</li>
-                <li>Click Install Windows App below or use the Edge address-bar Install icon.</li>
-                <li>Pin HomeArk Command to the Windows 11 taskbar and enable auto-start if desired.</li>
+                <li>Ensure Node.js 22+ and Tailscale (100.89.5.69) are active on Windows 11.</li>
+                <li>
+                  Run <span className="font-mono hud-primary-text">.\scripts\build-win32.ps1</span>{' '}
+                  in PowerShell to generate the Windows installer in{' '}
+                  <span className="font-mono">release\</span>.
+                </li>
+                <li>
+                  Run the installer to create Start Menu & Desktop shortcuts and start the embedded
+                  local integration layer on <span className="font-mono">127.0.0.1:3000</span>.
+                </li>
               </ol>
+
+              {isWin32Desktop && (
+                <div className="border hud-border bg-black/30 p-3.5 space-y-2 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-emerald-400">
+                      Running inside Native Win32 Desktop Shell
+                    </span>
+                    <label className="inline-flex items-center gap-2 text-slate-200 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={win32AutoStart}
+                        onChange={(e) => toggleAutoStart(e.target.checked)}
+                        className="accent-cyan-500"
+                      />
+                      <span>Start on Windows 11 Login</span>
+                    </label>
+                  </div>
+                  {win32Displays.length > 0 && (
+                    <div className="font-mono text-[11px] hud-muted-text">
+                      Detected Monitors:{' '}
+                      {win32Displays
+                        .map(
+                          (d) =>
+                            `${d.label} (${d.width}x${d.height} @ ${Math.round(d.scaleFactor * 100)}% DPI${
+                              d.primary ? ', Primary' : ''
+                            })`
+                        )
+                        .join(' · ')}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
             <div className="lg:col-span-4 flex flex-col items-start lg:items-end gap-3">
-              <PWAInstallButton />
+              {!isWin32Desktop && <Win32DesktopButton />}
               <button
                 type="button"
                 onClick={() => setWizardStep(2)}
@@ -363,7 +423,7 @@ export const SetupRoadmapView: React.FC<SetupRoadmapViewProps> = ({
           <div className="flex items-center gap-2">
             <Compass className="h-4 w-4 hud-primary-text" />
             <h2 className="font-display text-lg font-semibold">
-              Windows 11 Packaging Comparison (PWA vs Tauri vs Electron vs Native)
+              Windows 11 Desktop Packaging Comparison (Electron vs Tauri vs Native Win32)
             </h2>
           </div>
           <div className="overflow-x-auto">
