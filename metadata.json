@@ -1,0 +1,6 @@
+{
+  "name": "HomeArk Command",
+  "description": "Windows 11 PWA Command HUD and Dual Intelligence System (A.R.K. local Ollama + N.O.V.A. gated online intelligence) for HomeArk infrastructure and Datapad.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
