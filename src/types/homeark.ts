@@ -11,7 +11,16 @@ export type HudSection =
   | 'security'
   | 'setup';
 
-export type ProbeStatus = 'unverified' | 'probing' | 'online' | 'unreachable' | 'blocked';
+export type ProbeStatus =
+  | 'unverified'
+  | 'probing'
+  | 'online'
+  | 'auth_required'
+  | 'server_error'
+  | 'timeout'
+  | 'tls_error'
+  | 'unreachable'
+  | 'blocked';
 
 export type ServiceCategory =
   | 'core'
@@ -30,7 +39,7 @@ export interface HomeArkService {
   url: string;
   localRef: string;
   description: string;
-  embedPolicy: 'isolated-launch' | 'native-local' | 'vault-restricted';
+  embedPolicy: 'isolated-launch' | 'embedded-howl' | 'native-local' | 'vault-restricted';
   probeable: boolean;
   status: ProbeStatus;
   httpStatus: number | null;
@@ -41,6 +50,7 @@ export interface HomeArkService {
 }
 
 export type ArkProfile = 'assistant' | 'reasoning' | 'expert';
+export type ArkOwnerMode = 'chat' | 'wiki' | 'kit' | 'water';
 
 export interface ArkProfileConfig {
   assistantModel: string;
@@ -60,7 +70,10 @@ export interface ChatMessage {
   content: string;
   timestamp: string;
   profile?: ArkProfile;
+  mode?: ArkOwnerMode;
   model?: string;
+  sourceTitle?: string;
+  sourceLocalId?: string;
   sources?: CitationSource[];
   emergencyPrecedence?: boolean;
   approvedTransferSummary?: string;
@@ -72,11 +85,11 @@ export interface VoiceConfig {
   wakePhrase: string;
   micKillSwitch: boolean;
   autoSpeakReplies: boolean;
+  arkVoiceId: number;
+  trialRecognizer: 'listen' | 'whisper';
   preferredArkVoiceUri: string;
   preferredNovaVoiceUri: string;
   speechRate: number;
-  whisperBridgeUrl: string;
-  piperBridgeUrl: string;
 }
 
 export interface NovaBudgetConfig {
@@ -102,9 +115,8 @@ export interface ConfigCheckpoint {
   label: string;
   createdAt: string;
   theme: DatapadTheme;
-  ollamaBridgeUrl: string;
   cloudIsolationEngaged: boolean;
-  arkProfiles: ArkProfileConfig;
+  arkVoiceId: number;
   serviceUrls: Record<string, string>;
 }
 
@@ -125,26 +137,9 @@ export interface VerificationGate {
   evidence: string;
 }
 
-export interface RoadmapMilestone {
-  id: string;
-  phase: string;
-  title: string;
-  status: 'completed' | 'in_progress' | 'planned';
-  summary: string;
-}
-
-export interface EmergencyReferenceDoc {
-  id: string;
-  code: string;
-  title: string;
-  category: 'Power & Hardware' | 'Network & Security' | 'Medical & Household' | 'Data Recovery';
-  source: string;
-  steps: string[];
-  lastReviewed: string;
-}
-
 export interface SystemRuntimeStatus {
   service: string;
+  version?: string;
   timestamp: string;
   runtime: {
     nodeVersion: string;
@@ -153,13 +148,33 @@ export interface SystemRuntimeStatus {
     uptimeSeconds: number;
     hostname: string;
     isWindowsWorkstation: boolean;
-    defaultOllamaUrl: string;
+    isDesktopMode: boolean;
   };
   capabilities: {
     novaGeminiConfigured: boolean;
+    ownerBridgeAvailable: boolean;
+    voiceAvailable: boolean;
+    driveHAvailable: boolean;
     allowlistedActionsCount: number;
     shellExecutionDisabled: boolean;
+    probeableServiceIds: string[];
   };
+}
+
+export interface HostMetricsSnapshot {
+  cpu: number;
+  gpu: number | null;
+  ram: number;
+  disk: number;
+  checkedAt: string;
+}
+
+export interface ProbeProgressState {
+  running: boolean;
+  total: number;
+  completed: number;
+  lastCheckedAt: string | null;
+  lastError: string | null;
 }
 
 export interface HomeArkConfigState {
@@ -170,7 +185,6 @@ export interface HomeArkConfigState {
   tailscaleHost: string;
   windowsStorageDrive: string;
   gpuHardwareLabel: string;
-  ollamaBridgeUrl: string;
   arkActiveProfile: ArkProfile;
   arkProfiles: ArkProfileConfig;
   cloudIsolationEngaged: boolean;
@@ -200,6 +214,7 @@ export interface HomeArkWin32Bridge {
   windowControl: (
     action: 'minimize' | 'maximize' | 'close' | 'windowed' | 'fullscreen' | 'overlay' | 'ambient'
   ) => Promise<{ok: boolean; error?: string}>;
+  openVoiceComparison?: () => Promise<{ok: boolean; error?: string}>;
   openDriveH: () => Promise<{ok: boolean; error: string | null}>;
   getDisplays: () => Promise<Win32DisplayInfo[]>;
   getAutoStart: () => Promise<{openAtLogin: boolean}>;

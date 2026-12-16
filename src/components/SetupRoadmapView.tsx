@@ -1,64 +1,51 @@
 import React, {useEffect, useState} from 'react';
 import {
-  CheckCircle2,
-  Circle,
-  ClipboardCheck,
-  Compass,
-  Layers,
+  Activity,
+  HardDrive,
+  Monitor,
   RefreshCw,
   Save,
-  Wrench,
+  Volume2,
 } from 'lucide-react';
-import {ENGINEERING_COMPARISON, MASTER_ROADMAP} from '../data/homearkDefaults';
-import type {HomeArkConfigState, VerificationGate, Win32DisplayInfo} from '../types/homeark';
-import {Win32DesktopButton} from './Win32DesktopButton';
+import type {
+  HomeArkConfigState,
+  HostMetricsSnapshot,
+  SystemRuntimeStatus,
+  VerificationGate,
+  Win32DisplayInfo,
+} from '../types/homeark';
 
 interface SetupRoadmapViewProps {
   config: HomeArkConfigState;
+  runtimeStatus: SystemRuntimeStatus | null;
   isProbing: boolean;
   onUpdateConfig: (updater: (prev: HomeArkConfigState) => HomeArkConfigState) => void;
   onRunProbes: () => void;
   onCreateCheckpoint: (label: string) => void;
   onUpdateGateStatus: (gateId: string, status: VerificationGate['status']) => void;
+  onPlayVoiceSample: () => void;
 }
-
-const ARCHITECTURE_DIAGRAM = `┌─────────────────────────────────────────────────────────────────────────┐
-│               WINDOWS 11 WORKSTATION (WIN32 ELECTRON APP)               │
-│  [NSIS x64 Installer]  [System Tray]  [Always-On-Top Overlay]  [H:\\]   │
-│  [Datapad Themes: Data / Imperial / Scout]   [High-DPI Multi-Monitor]   │
-├──────────────────────────────┬──────────────────────────────────────────┤
-│   A.R.K. (LOCAL CONTEXT)     │     N.O.V.A. (ISOLATED ONLINE CONTEXT)   │
-│   • Isolated History Store   │     • Cloud Isolation Switch (ON by def) │
-│   • Assistant/Reason/Expert  │     • Explicit Transfer Preview Gate     │
-│   • British Voice + PTT/Wake │     • Configurable Daily Budget Cap      │
-│   • Emergency Precedence     │     • Separate Voice & Research History  │
-└──────────────┬───────────────┴─────────────────────┬────────────────────┘
-               │ Local LAN / Tailscale               │ Gated HTTPS Only
-               ▼                                     ▼
-┌────────────────────────────────────────┐   ┌────────────────────────────┐
-│   HOMEARK PRIVATE NODE (192.168.1.210) │   │   EXTERNAL AI (GEMINI 4)   │
-│   Tailscale: 100.89.5.69 (.ts.net)     │   │   store: false (0-day)     │
-│   • Quadro T2000 + Ollama (Private)    │   │   Google Search Grounding  │
-│   • Cockpit :8451 · Open WebUI :8452   │   │   Zero Private Access      │
-│   • Howl :8453 · Emergency :8443       │   └────────────────────────────┘
-│   • Kiwix · Immich · AdGuard · Restic  │
-│   • Shared Windows Drive H: · Vault    │
-└────────────────────────────────────────┘`;
 
 export const SetupRoadmapView: React.FC<SetupRoadmapViewProps> = ({
   config,
+  runtimeStatus,
   isProbing,
   onUpdateConfig,
   onRunProbes,
   onCreateCheckpoint,
-  onUpdateGateStatus,
+  onPlayVoiceSample,
 }) => {
-  const [wizardStep, setWizardStep] = useState<1 | 2 | 3 | 4>(1);
-  const [checkpointSavedBanner, setCheckpointSavedBanner] = useState(false);
   const [win32Displays, setWin32Displays] = useState<Win32DisplayInfo[]>([]);
   const [win32AutoStart, setWin32AutoStart] = useState(false);
+  const [driveMessage, setDriveMessage] = useState<string | null>(null);
+  const [voiceTrialMessage, setVoiceTrialMessage] = useState<string | null>(null);
+  const [checkpointSaved, setCheckpointSaved] = useState(false);
+  const [metrics, setMetrics] = useState<HostMetricsSnapshot | null>(null);
+  const [metricsError, setMetricsError] = useState<string | null>(null);
+  const [readingMetrics, setReadingMetrics] = useState(false);
 
-  const isWin32Desktop = typeof window !== 'undefined' && Boolean(window.homearkWin32?.isWin32Desktop);
+  const isWin32Desktop =
+    typeof window !== 'undefined' && Boolean(window.homearkWin32?.isWin32Desktop);
 
   useEffect(() => {
     if (!isWin32Desktop || !window.homearkWin32) return;
@@ -75,466 +62,331 @@ export const SetupRoadmapView: React.FC<SetupRoadmapViewProps> = ({
     setWin32AutoStart(res.openAtLogin);
   };
 
-  const probeable = config.services.filter((s) => s.probeable);
-  const onlineCount = probeable.filter((s) => s.status === 'online').length;
-  const passedCount = config.verificationGates.filter((g) => g.status === 'passed').length;
+  const openDriveH = async () => {
+    if (!window.homearkWin32?.isWin32Desktop) {
+      setDriveMessage('Requires Windows desktop');
+      return;
+    }
+    const res = await window.homearkWin32.openDriveH();
+    setDriveMessage(res.ok ? 'Opened H:\\ in Windows Explorer.' : res.error || 'Drive unavailable');
+  };
+
+  const openBritishVoiceTrial = async () => {
+    if (!window.homearkWin32?.openVoiceComparison) {
+      setVoiceTrialMessage('Requires Windows desktop with the 0.7.1 local voice package installed.');
+      return;
+    }
+    const res = await window.homearkWin32.openVoiceComparison();
+    setVoiceTrialMessage(
+      res.ok ? 'Opened British voice trial.' : res.error || 'Voice trial unavailable on this PC.'
+    );
+  };
+
+  const readHostMetricsOnDemand = async () => {
+    setReadingMetrics(true);
+    setMetricsError(null);
+    try {
+      const resp = await fetch('/api/system/metrics');
+      if (!resp.ok) {
+        const err = (await resp.json().catch(() => ({}))) as {error?: string};
+        setMetricsError(err.error || `HTTP ${resp.status}`);
+        return;
+      }
+      const data = (await resp.json()) as HostMetricsSnapshot;
+      setMetrics(data);
+    } catch {
+      setMetricsError('Could not read HomeArk host metrics.');
+    } finally {
+      setReadingMetrics(false);
+    }
+  };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 max-w-4xl">
       <div>
         <p className="text-xs hud-muted-text">
-          Nontechnical Workstation Wizard · Architecture Reference · Pre-Phase-17 Handover
+          Windows Desktop Preferences · Voice Defaults · On-Demand Connection Diagnostics
         </p>
-        <h1 className="mt-1 font-display text-2xl font-bold">
-          Setup Wizard, Architecture & Master Roadmap
-        </h1>
+        <h1 className="mt-1 font-display text-2xl font-bold">Settings</h1>
       </div>
 
-      {/* 4-Step Guided Setup Wizard */}
-      <section className="datapad-panel p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b hud-border pb-4">
+      {/* Windows Desktop Integration */}
+      <section className="datapad-panel p-5 space-y-4">
+        <div className="flex items-center justify-between border-b hud-border pb-3">
           <div className="flex items-center gap-2">
-            <Wrench className="h-4 w-4 hud-primary-text" />
-            <h2 className="font-display text-lg font-semibold">
-              Windows 11 Win32 Installation & Bridge Wizard
-            </h2>
+            <Monitor className="h-4 w-4 hud-primary-text" />
+            <h2 className="font-display text-base font-semibold">Windows 11 Desktop</h2>
           </div>
-          <div className="flex items-center gap-1 border hud-border p-1">
-            {([1, 2, 3, 4] as const).map((step) => (
-              <button
-                key={step}
-                type="button"
-                onClick={() => setWizardStep(step)}
-                className={`px-3 py-1 font-mono text-xs cursor-pointer ${
-                  wizardStep === step
-                    ? 'bg-white/10 hud-primary-text font-semibold'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Step {step}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {wizardStep === 1 && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-8 space-y-3 text-sm text-slate-300">
-              <h3 className="font-display text-base font-semibold text-slate-100">
-                1. Build & Install HomeArk Command Win32 App (Windows 11 x64)
-              </h3>
-              <p className="text-xs leading-relaxed">
-                HomeArk Command packages as a standalone Win32 x64 desktop application with an NSIS
-                installer (<span className="font-mono text-slate-100">HomeArk-Command-Setup-*.exe</span>),
-                frameless Datapad window, Windows system tray, always-on-top Desktop Overlay mode,
-                multi-monitor DPI support, and direct <span className="font-mono text-slate-100">H:\</span>{' '}
-                Explorer integration.
-              </p>
-              <ol className="list-decimal pl-5 space-y-1.5 text-xs text-slate-200">
-                <li>Ensure Node.js 22+ and Tailscale (100.89.5.69) are active on Windows 11.</li>
-                <li>
-                  Run <span className="font-mono hud-primary-text">.\scripts\build-win32.ps1</span>{' '}
-                  in PowerShell to generate the Windows installer in{' '}
-                  <span className="font-mono">release\</span>.
-                </li>
-                <li>
-                  Run the installer to create Start Menu & Desktop shortcuts and start the embedded
-                  local integration layer on <span className="font-mono">127.0.0.1:3000</span>.
-                </li>
-              </ol>
-
-              {isWin32Desktop && (
-                <div className="border hud-border bg-black/30 p-3.5 space-y-2 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-emerald-400">
-                      Running inside Native Win32 Desktop Shell
-                    </span>
-                    <label className="inline-flex items-center gap-2 text-slate-200 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={win32AutoStart}
-                        onChange={(e) => toggleAutoStart(e.target.checked)}
-                        className="accent-cyan-500"
-                      />
-                      <span>Start on Windows 11 Login</span>
-                    </label>
-                  </div>
-                  {win32Displays.length > 0 && (
-                    <div className="font-mono text-[11px] hud-muted-text">
-                      Detected Monitors:{' '}
-                      {win32Displays
-                        .map(
-                          (d) =>
-                            `${d.label} (${d.width}x${d.height} @ ${Math.round(d.scaleFactor * 100)}% DPI${
-                              d.primary ? ', Primary' : ''
-                            })`
-                        )
-                        .join(' · ')}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-            <div className="lg:col-span-4 flex flex-col items-start lg:items-end gap-3">
-              {!isWin32Desktop && <Win32DesktopButton />}
-              <button
-                type="button"
-                onClick={() => setWizardStep(2)}
-                className="border hud-border px-4 py-2 text-xs font-medium text-slate-200 hover:bg-white/5 cursor-pointer"
-              >
-                Continue to Step 2
-              </button>
-            </div>
-          </div>
-        )}
-
-        {wizardStep === 2 && (
-          <div className="space-y-4">
-            <h3 className="font-display text-base font-semibold text-slate-100">
-              2. Configure Local Ollama, Model Profiles & Offline Speech Bridges
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-              <div>
-                <label className="block hud-muted-text mb-1">Private Ollama Bridge URL</label>
-                <input
-                  type="text"
-                  value={config.ollamaBridgeUrl}
-                  onChange={(e) =>
-                    onUpdateConfig((prev) => ({...prev, ollamaBridgeUrl: e.target.value}))
-                  }
-                  className="w-full border hud-border bg-black/50 px-3 py-2 font-mono text-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block hud-muted-text mb-1">HomeArk LAN IP</label>
-                <input
-                  type="text"
-                  value={config.homeArkLanIp}
-                  onChange={(e) =>
-                    onUpdateConfig((prev) => ({...prev, homeArkLanIp: e.target.value}))
-                  }
-                  className="w-full border hud-border bg-black/50 px-3 py-2 font-mono text-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block hud-muted-text mb-1">Tailscale Hostname</label>
-                <input
-                  type="text"
-                  value={config.tailscaleHost}
-                  onChange={(e) =>
-                    onUpdateConfig((prev) => ({...prev, tailscaleHost: e.target.value}))
-                  }
-                  className="w-full border hud-border bg-black/50 px-3 py-2 font-mono text-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block hud-muted-text mb-1">A.R.K. Assistant Model</label>
-                <input
-                  type="text"
-                  value={config.arkProfiles.assistantModel}
-                  onChange={(e) =>
-                    onUpdateConfig((prev) => ({
-                      ...prev,
-                      arkProfiles: {...prev.arkProfiles, assistantModel: e.target.value},
-                    }))
-                  }
-                  className="w-full border hud-border bg-black/50 px-3 py-2 font-mono text-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block hud-muted-text mb-1">A.R.K. Reasoning Model</label>
-                <input
-                  type="text"
-                  value={config.arkProfiles.reasoningModel}
-                  onChange={(e) =>
-                    onUpdateConfig((prev) => ({
-                      ...prev,
-                      arkProfiles: {...prev.arkProfiles, reasoningModel: e.target.value},
-                    }))
-                  }
-                  className="w-full border hud-border bg-black/50 px-3 py-2 font-mono text-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block hud-muted-text mb-1">A.R.K. Expert Model</label>
-                <input
-                  type="text"
-                  value={config.arkProfiles.expertModel}
-                  onChange={(e) =>
-                    onUpdateConfig((prev) => ({
-                      ...prev,
-                      arkProfiles: {...prev.arkProfiles, expertModel: e.target.value},
-                    }))
-                  }
-                  className="w-full border hud-border bg-black/50 px-3 py-2 font-mono text-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block hud-muted-text mb-1">Local Whisper.cpp Bridge URL</label>
-                <input
-                  type="text"
-                  value={config.voice.whisperBridgeUrl}
-                  onChange={(e) =>
-                    onUpdateConfig((prev) => ({
-                      ...prev,
-                      voice: {...prev.voice, whisperBridgeUrl: e.target.value},
-                    }))
-                  }
-                  className="w-full border hud-border bg-black/50 px-3 py-2 font-mono text-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block hud-muted-text mb-1">Local Piper TTS Bridge URL</label>
-                <input
-                  type="text"
-                  value={config.voice.piperBridgeUrl}
-                  onChange={(e) =>
-                    onUpdateConfig((prev) => ({
-                      ...prev,
-                      voice: {...prev.voice, piperBridgeUrl: e.target.value},
-                    }))
-                  }
-                  className="w-full border hud-border bg-black/50 px-3 py-2 font-mono text-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block hud-muted-text mb-1">Wake-Word Phrase</label>
-                <input
-                  type="text"
-                  value={config.voice.wakePhrase}
-                  onChange={(e) =>
-                    onUpdateConfig((prev) => ({
-                      ...prev,
-                      voice: {...prev.voice, wakePhrase: e.target.value},
-                    }))
-                  }
-                  className="w-full border hud-border bg-black/50 px-3 py-2 font-mono text-slate-100"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setWizardStep(1)}
-                className="border hud-border px-4 py-2 text-xs text-slate-300 hover:bg-white/5 cursor-pointer"
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                onClick={() => setWizardStep(3)}
-                className="datapad-chamfer-sm border hud-border-strong bg-white/5 px-4 py-2 text-xs font-semibold hud-primary-text hover:bg-white/10 cursor-pointer"
-              >
-                Continue to Step 3
-              </button>
-            </div>
-          </div>
-        )}
-
-        {wizardStep === 3 && (
-          <div className="space-y-4">
-            <h3 className="font-display text-base font-semibold text-slate-100">
-              3. Verify Real Connectivity Against Your HomeArk Services
-            </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Execute a live probe across your configured endpoints. When viewing inside a remote
-              cloud preview, private LAN/Tailscale services will honestly report Unreachable until
-              hosted on your workstation or connected via an approved gateway.
-            </p>
-            <div className="flex flex-wrap items-center gap-4 border hud-border bg-black/30 p-4">
-              <button
-                type="button"
-                onClick={onRunProbes}
-                disabled={isProbing}
-                className="datapad-chamfer-sm inline-flex items-center gap-2 border hud-border-strong bg-white/5 px-4 py-2 text-xs font-semibold hud-primary-text hover:bg-white/10 disabled:opacity-40 cursor-pointer"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${isProbing ? 'animate-spin' : ''}`} />
-                <span>{isProbing ? 'Running Live Probes...' : 'Run Live Verification'}</span>
-              </button>
-              <div className="font-mono text-xs text-slate-200">
-                Reachable: <span className="text-emerald-400">{onlineCount}</span> /{' '}
-                {probeable.length} probeable endpoints
-              </div>
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setWizardStep(2)}
-                className="border hud-border px-4 py-2 text-xs text-slate-300 hover:bg-white/5 cursor-pointer"
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                onClick={() => setWizardStep(4)}
-                className="datapad-chamfer-sm border hud-border-strong bg-white/5 px-4 py-2 text-xs font-semibold hud-primary-text hover:bg-white/10 cursor-pointer"
-              >
-                Continue to Step 4
-              </button>
-            </div>
-          </div>
-        )}
-
-        {wizardStep === 4 && (
-          <div className="space-y-4">
-            <h3 className="font-display text-base font-semibold text-slate-100">
-              4. Save Baseline Rollback Checkpoint
-            </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Create a durable local checkpoint of your current endpoints, Datapad theme, model
-              tiers, and Cloud Isolation posture so you can revert instantaneously at any time.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  onCreateCheckpoint('Wizard Baseline Checkpoint');
-                  onUpdateConfig((prev) => ({...prev, setupCompleted: true}));
-                  setCheckpointSavedBanner(true);
-                }}
-                className="datapad-chamfer-sm inline-flex items-center gap-2 border hud-border-strong bg-white/10 px-4 py-2 text-xs font-semibold hud-primary-text hover:bg-white/15 cursor-pointer"
-              >
-                <Save className="h-3.5 w-3.5" />
-                <span>Save Baseline Checkpoint & Complete Wizard</span>
-              </button>
-              {checkpointSavedBanner && (
-                <span className="text-xs text-emerald-400">
-                  Baseline checkpoint archived in Security & Audit Console.
-                </span>
-              )}
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* Architecture Diagram & Engineering Approach Comparison */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section className="datapad-panel xl:col-span-6 p-6 space-y-3">
-          <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 hud-primary-text" />
-            <h2 className="font-display text-lg font-semibold">System Architecture Diagram</h2>
-          </div>
-          <pre className="overflow-x-auto border hud-border bg-black/50 p-4 font-mono text-[11px] leading-relaxed text-slate-200">
-            {ARCHITECTURE_DIAGRAM}
-          </pre>
-        </section>
-
-        <section className="datapad-panel xl:col-span-6 p-6 space-y-3">
-          <div className="flex items-center gap-2">
-            <Compass className="h-4 w-4 hud-primary-text" />
-            <h2 className="font-display text-lg font-semibold">
-              Windows 11 Desktop Packaging Comparison (Electron vs Tauri vs Native Win32)
-            </h2>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b hud-border hud-muted-text">
-                  <th className="py-2 pr-3 font-medium">Approach</th>
-                  <th className="py-2 pr-3 font-medium">Footprint</th>
-                  <th className="py-2 pr-3 font-medium">Offline & Speech</th>
-                  <th className="py-2 font-medium">Security & Reuse</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/70">
-                {ENGINEERING_COMPARISON.map((row) => (
-                  <tr key={row.approach}>
-                    <td className="py-2.5 pr-3 font-medium text-slate-100">{row.approach}</td>
-                    <td className="py-2.5 pr-3 text-slate-300">{row.footprint}</td>
-                    <td className="py-2.5 pr-3 text-slate-300">{row.offlineSupport}</td>
-                    <td className="py-2.5 text-slate-400">{row.securityModel}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-
-      {/* Master HomeArk Roadmap (Pre-Phase 17 Placement) */}
-      <section className="datapad-panel p-6 space-y-4">
-        <div>
-          <h2 className="font-display text-lg font-semibold">
-            Master HomeArk Roadmap (HomeArk Command Sequenced Before Phase 17 Handover)
-          </h2>
-          <p className="mt-1 text-xs hud-muted-text">
-            Preserves continuity with existing HomeArk infrastructure and Datapad milestones.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          {MASTER_ROADMAP.map((item) => (
-            <div key={item.id} className="border hud-border p-4 space-y-2 flex flex-col justify-between">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono font-semibold hud-primary-text">{item.phase}</span>
-                  <span
-                    className={`font-mono text-[11px] uppercase ${
-                      item.status === 'completed'
-                        ? 'text-emerald-400'
-                        : item.status === 'in_progress'
-                          ? 'text-amber-400'
-                          : 'text-slate-400'
-                    }`}
-                  >
-                    {item.status.replace('_', ' ')}
-                  </span>
-                </div>
-                <h3 className="font-display text-sm font-semibold text-slate-100">{item.title}</h3>
-                <p className="text-xs leading-relaxed text-slate-400">{item.summary}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 12 Verification Gates Checklist */}
-      <section className="datapad-panel p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b hud-border pb-4">
-          <div className="flex items-center gap-2">
-            <ClipboardCheck className="h-4 w-4 hud-primary-text" />
-            <h2 className="font-display text-lg font-semibold">
-              Pre-Phase-17 Verification Gates ({passedCount} / {config.verificationGates.length} Passed)
-            </h2>
-          </div>
-          <span className="text-xs hud-muted-text">
-            Untested integrations remain explicitly marked Unverified.
+          <span className="font-mono text-xs hud-muted-text">
+            v{runtimeStatus?.version || '1.4.0'} · {isWin32Desktop ? 'Desktop Host' : 'Requires Windows desktop'}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {config.verificationGates.map((gate) => (
-            <div
-              key={gate.id}
-              className="border hud-border p-3.5 flex items-start justify-between gap-3"
-            >
-              <div className="flex items-start gap-2.5">
-                {gate.status === 'passed' ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                ) : (
-                  <Circle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-                )}
-                <div>
-                  <div className="text-xs font-semibold text-slate-100">{gate.title}</div>
-                  <p className="mt-0.5 text-xs text-slate-400 leading-relaxed">{gate.evidence}</p>
-                </div>
-              </div>
-              <select
-                aria-label={`Verification status for ${gate.title}`}
-                value={gate.status}
-                onChange={(e) =>
-                  onUpdateGateStatus(gate.id, e.target.value as VerificationGate['status'])
-                }
-                className="border hud-border bg-black/50 px-2 py-1 text-xs text-slate-200 shrink-0"
-              >
-                <option value="unverified">Unverified</option>
-                <option value="passed">Passed</option>
-                <option value="blocked">Blocked</option>
-              </select>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <label className="flex items-center justify-between border hud-border p-3 text-slate-200 cursor-pointer">
+            <span>Start HomeArk Command on Windows sign-in</span>
+            <input
+              type="checkbox"
+              checked={win32AutoStart}
+              disabled={!isWin32Desktop}
+              onChange={(e) => void toggleAutoStart(e.target.checked)}
+              className="accent-cyan-500 disabled:opacity-40"
+            />
+          </label>
+
+          <div className="flex items-center justify-between border hud-border p-3 gap-3">
+            <div className="min-w-0">
+              <div className="text-slate-200">Mapped Network Storage (H:\)</div>
+              {driveMessage && <div className="mt-0.5 text-amber-300">{driveMessage}</div>}
             </div>
-          ))}
+            <button
+              type="button"
+              onClick={() => void openDriveH()}
+              className="inline-flex items-center gap-1.5 border hud-border-strong px-2.5 py-1 hud-primary-text hover:bg-white/5 shrink-0 cursor-pointer"
+            >
+              <HardDrive className="h-3.5 w-3.5" />
+              <span>{driveMessage === 'Drive unavailable' ? 'Retry' : 'Open H:\\'}</span>
+            </button>
+          </div>
+        </div>
+
+        {win32Displays.length > 0 && (
+          <div className="font-mono text-[11px] hud-muted-text">
+            Displays:{' '}
+            {win32Displays
+              .map(
+                (d) =>
+                  `${d.label} (${d.width}×${d.height} @ ${Math.round(d.scaleFactor * 100)}%${
+                    d.primary ? ', Primary' : ''
+                  })`
+              )
+              .join(' · ')}
+          </div>
+        )}
+      </section>
+
+      {/* Voice Defaults & British Voice Trial */}
+      <section className="datapad-panel p-5 space-y-4">
+        <div className="flex items-center justify-between border-b hud-border pb-3">
+          <div className="flex items-center gap-2">
+            <Volume2 className="h-4 w-4 hud-primary-text" />
+            <h2 className="font-display text-base font-semibold">A.R.K. Local Voice</h2>
+          </div>
+          <span className="font-mono text-xs hud-muted-text">
+            {runtimeStatus?.capabilities.voiceAvailable ? 'HomeArk071 Ready' : 'Requires Windows desktop'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <label className="block hud-muted-text">
+            Default British voice
+            <select
+              value={config.voice.arkVoiceId ?? 24}
+              onChange={(e) =>
+                onUpdateConfig((prev) => ({
+                  ...prev,
+                  voice: {...prev.voice, arkVoiceId: Number(e.target.value)},
+                }))
+              }
+              className="mt-1 w-full border hud-border bg-black/50 px-2.5 py-2 text-slate-100"
+            >
+              <option value={24}>Daniel (Default)</option>
+              <option value={25}>Fable</option>
+              <option value={26}>George (Kokoro)</option>
+              <option value={27}>Lewis</option>
+            </select>
+          </label>
+
+          <label className="block hud-muted-text">
+            Speech recognition
+            <select
+              value={config.voice.trialRecognizer || 'listen'}
+              onChange={(e) =>
+                onUpdateConfig((prev) => ({
+                  ...prev,
+                  voice: {
+                    ...prev.voice,
+                    trialRecognizer: e.target.value === 'whisper' ? 'whisper' : 'listen',
+                  },
+                }))
+              }
+              className="mt-1 w-full border hud-border bg-black/50 px-2.5 py-2 text-slate-100"
+            >
+              <option value="listen">Parakeet (Primary)</option>
+              <option value="whisper">Whisper (Comparison)</option>
+            </select>
+          </label>
+
+          <label className="block hud-muted-text">
+            Wake phrase
+            <input
+              type="text"
+              value={config.voice.wakePhrase}
+              onChange={(e) =>
+                onUpdateConfig((prev) => ({
+                  ...prev,
+                  voice: {...prev.voice, wakePhrase: e.target.value},
+                }))
+              }
+              className="mt-1 w-full border hud-border bg-black/50 px-2.5 py-2 font-mono text-slate-100"
+            />
+          </label>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="inline-flex items-center gap-2 text-slate-200 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={config.voice.autoSpeakReplies}
+                onChange={(e) =>
+                  onUpdateConfig((prev) => ({
+                    ...prev,
+                    voice: {...prev.voice, autoSpeakReplies: e.target.checked},
+                  }))
+                }
+                className="accent-cyan-500"
+              />
+              <span>Auto-speak A.R.K. replies (off by default)</span>
+            </label>
+
+            <label className="inline-flex items-center gap-2 text-slate-200 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={config.voice.micKillSwitch}
+                onChange={(e) =>
+                  onUpdateConfig((prev) => ({
+                    ...prev,
+                    voice: {...prev.voice, micKillSwitch: e.target.checked},
+                  }))
+                }
+                className="accent-rose-500"
+              />
+              <span>Microphone privacy kill-switch</span>
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onPlayVoiceSample}
+              className="border hud-border px-3 py-1.5 text-slate-200 hover:bg-white/5 cursor-pointer"
+            >
+              Play voice sample
+            </button>
+            <button
+              type="button"
+              onClick={() => void openBritishVoiceTrial()}
+              className="border hud-border-strong px-3 py-1.5 hud-primary-text hover:bg-white/5 cursor-pointer"
+            >
+              British voice trial
+            </button>
+          </div>
+        </div>
+        {voiceTrialMessage && <p className="text-xs hud-muted-text">{voiceTrialMessage}</p>}
+      </section>
+
+      {/* Restore Checkpoint */}
+      <section className="datapad-panel p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-base font-semibold">Configuration Restore Point</h2>
+          <p className="text-xs hud-muted-text">
+            Save a snapshot of your theme, voice, and saved routes. Rollback is available in Security.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          {checkpointSaved && <span className="text-xs text-emerald-400">Checkpoint saved</span>}
+          <button
+            type="button"
+            onClick={() => {
+              onCreateCheckpoint('Settings Snapshot');
+              setCheckpointSaved(true);
+            }}
+            className="datapad-chamfer-sm inline-flex items-center gap-2 border hud-border-strong bg-white/5 px-4 py-2 text-xs font-semibold hud-primary-text hover:bg-white/10 cursor-pointer"
+          >
+            <Save className="h-3.5 w-3.5" />
+            <span>Save Checkpoint</span>
+          </button>
         </div>
       </section>
+
+      {/* Collapsed Technical Connection & Diagnostics Section (Section 1 & 4) */}
+      <details className="datapad-panel p-5 space-y-4">
+        <summary className="cursor-pointer font-display text-sm font-semibold tracking-wide text-slate-200">
+          Connection & Troubleshooting Diagnostics
+        </summary>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t hud-border pt-4 text-xs font-mono">
+          <div>
+            <span className="hud-muted-text">HomeArk LAN: </span>
+            <span className="text-slate-100">{config.homeArkLanIp}</span>
+          </div>
+          <div>
+            <span className="hud-muted-text">Tailscale: </span>
+            <span className="text-slate-100">
+              {config.tailscaleIp} · {config.tailscaleHost}
+            </span>
+          </div>
+          <div>
+            <span className="hud-muted-text">SSH Account: </span>
+            <span className="text-slate-100">mart@100.89.5.69 (HostKeyAlias 192.168.1.210)</span>
+          </div>
+          <div>
+            <span className="hud-muted-text">Local Key Path: </span>
+            <span className="text-slate-100">%USERPROFILE%\.ssh\homeark_ed25519</span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs">
+          <button
+            type="button"
+            onClick={onRunProbes}
+            disabled={isProbing}
+            className="inline-flex items-center gap-1.5 border hud-border-strong bg-white/5 px-3 py-1.5 hud-primary-text hover:bg-white/10 disabled:opacity-40 cursor-pointer"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isProbing ? 'animate-spin' : ''}`} />
+            <span>{isProbing ? 'Checking Services…' : 'Re-Check All Services'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void readHostMetricsOnDemand()}
+            disabled={readingMetrics}
+            className="inline-flex items-center gap-1.5 border hud-border px-3 py-1.5 text-slate-200 hover:bg-white/5 disabled:opacity-40 cursor-pointer"
+          >
+            <Activity className="h-3.5 w-3.5 hud-primary-text" />
+            <span>{readingMetrics ? 'Reading HomeArk via SSH…' : 'Read Host Metrics (SSH)'}</span>
+          </button>
+        </div>
+
+        {metricsError && <p className="text-xs text-amber-400">{metricsError}</p>}
+
+        {metrics && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 border hud-border bg-black/40 p-3 font-mono text-xs">
+            <div>
+              <div className="hud-muted-text">CPU</div>
+              <div className="text-slate-100 font-semibold">{metrics.cpu}%</div>
+            </div>
+            <div>
+              <div className="hud-muted-text">GPU (T2000)</div>
+              <div className="text-slate-100 font-semibold">
+                {metrics.gpu !== null ? `${metrics.gpu}%` : 'Unavailable'}
+              </div>
+            </div>
+            <div>
+              <div className="hud-muted-text">RAM</div>
+              <div className="text-slate-100 font-semibold">{metrics.ram}%</div>
+            </div>
+            <div>
+              <div className="hud-muted-text">Disk /</div>
+              <div className="text-slate-100 font-semibold">{metrics.disk}%</div>
+            </div>
+            <div className="col-span-full text-[11px] hud-muted-text">
+              Checked at {new Date(metrics.checkedAt).toLocaleTimeString('en-GB')}
+            </div>
+          </div>
+        )}
+      </details>
     </div>
   );
 };

@@ -118,8 +118,8 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
             </div>
             <p className="text-xs leading-relaxed text-slate-300">
               When engaged, every outbound N.O.V.A. request is blocked in both the HUD and the
-              Express integration layer (HTTP 403). Local A.R.K. intelligence, Ollama bridge, and
-              HomeArk LAN probes remain completely unaffected.
+              local loopback backend (HTTP 403). Private A.R.K. SSH turns, local Daniel speech, and
+              allowlisted HomeArk endpoint checks remain completely unaffected.
             </p>
             <div className="border hud-border bg-black/30 p-3 text-xs space-y-1.5">
               <div className="flex justify-between">
@@ -211,17 +211,17 @@ export const SecurityAuditView: React.FC<SecurityAuditViewProps> = ({
                 </p>
               </div>
               <div className="border hud-border p-3 space-y-1">
-                <div className="font-semibold text-slate-100">No Arbitrary Shell Execution</div>
+                <div className="font-semibold text-slate-100">Fixed Owner SSH Bridge Only</div>
                 <p className="text-slate-400 leading-relaxed">
-                  The integration layer imports zero child-process shell modules. Every automated
-                  action must match the static allowlist below.
+                  No arbitrary shell commands or user-supplied arguments are ever executed. Private
+                  A.R.K. requests invoke only the fixed owner relay over key-pinned Windows OpenSSH.
                 </p>
               </div>
               <div className="border hud-border p-3 space-y-1">
-                <div className="font-semibold text-slate-100">Metadata SSRF Protection</div>
+                <div className="font-semibold text-slate-100">Fixed Allowlist &amp; Loopback Token</div>
                 <p className="text-slate-400 leading-relaxed">
-                  Outbound probe routes strictly block cloud metadata endpoints (169.254.169.254,
-                  link-local) and arbitrary unencrypted external HTTP URLs.
+                  Probes accept only fixed HomeArk service IDs with same-origin redirect blocking,
+                  while desktop APIs require a per-launch random loopback token never sent to Howl.
                 </p>
               </div>
             </div>

@@ -1,0 +1,32 @@
+HomeArk Command v1.4.0 — Third-Party Software Notices
+=====================================================
+
+This standalone Windows 11 x64 package bundles or interfaces with the following
+open-source and Microsoft redistributable components:
+
+1. Node.js (MIT License)
+   Copyright OpenJS Foundation and Node.js contributors.
+   Bundled locally as node.exe to run desktop.cjs on loopback 127.0.0.1.
+
+2. Microsoft.Web.WebView2 SDK & WebView2Loader.dll
+   Copyright (c) Microsoft Corporation.
+   Licensed under the Microsoft WebView2 SDK License (BSD-style / Microsoft Redistributable).
+
+3. React & React DOM (MIT License)
+   Copyright (c) Meta Platforms, Inc. and affiliates.
+
+4. Express (MIT License)
+   Copyright (c) 2009-2014 TJ Holowaychuk and Express contributors.
+
+5. Tailwind CSS (MIT License)
+   Copyright (c) Tailwind Labs, Inc.
+
+6. Lucide React (ISC License)
+   Copyright (c) Lucide Contributors.
+
+7. @google/genai SDK (Apache-2.0 License)
+   Copyright Google LLC. Used strictly for optional, explicitly authorised N.O.V.A. cloud requests.
+
+8. HomeArk071 Local Speech Worker (Owner-installed local runtime)
+   Discovered locally under %USERPROFILE%\Documents\Codex\2026-12-12\new-chat\HomeArk071;
+   not redistributed inside this package.

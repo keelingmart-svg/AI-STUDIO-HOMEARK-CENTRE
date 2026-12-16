@@ -5,17 +5,15 @@ import {
   Cpu,
   LayoutGrid,
   Maximize2,
-  Menu,
   MessageSquare,
   Mic,
   MicOff,
   Minimize2,
   Moon,
   PanelTop,
+  Settings,
   Shield,
   VolumeX,
-  Wrench,
-  X,
 } from 'lucide-react';
 import {CommandCentreView} from './components/CommandCentreView';
 import {ConfirmationModal} from './components/ConfirmationModal';
@@ -28,6 +26,7 @@ import {SecurityAuditView} from './components/SecurityAuditView';
 import {ServicesGridView} from './components/ServicesGridView';
 import {SetupRoadmapView} from './components/SetupRoadmapView';
 import {Win32DesktopButton} from './components/Win32DesktopButton';
+import {reserve} from './hologram/presence';
 import {useHomeArkStore} from './hooks/useHomeArkStore';
 import {useVoiceEngine} from './hooks/useVoiceEngine';
 import type {
@@ -49,13 +48,13 @@ interface PendingConfirmation {
 }
 
 const NAV_ITEMS: Array<{id: HudSection; label: string; icon: React.ComponentType<{className?: string}>}> = [
-  {id: 'command', label: 'Command Centre', icon: Activity},
-  {id: 'intelligence', label: 'Dual AI Deck', icon: Cpu},
-  {id: 'howl', label: 'Howl Comms', icon: MessageSquare},
-  {id: 'knowledge', label: 'Knowledge & Emergency', icon: BookOpen},
-  {id: 'services', label: 'HomeArk Services', icon: LayoutGrid},
-  {id: 'security', label: 'Security & Audit', icon: Shield},
-  {id: 'setup', label: 'Wizard & Roadmap', icon: Wrench},
+  {id: 'command', label: 'Command', icon: Activity},
+  {id: 'intelligence', label: 'Intelligence', icon: Cpu},
+  {id: 'howl', label: 'Howl', icon: MessageSquare},
+  {id: 'knowledge', label: 'Knowledge', icon: BookOpen},
+  {id: 'services', label: 'Services', icon: LayoutGrid},
+  {id: 'security', label: 'Security', icon: Shield},
+  {id: 'setup', label: 'Settings', icon: Settings},
 ];
 
 const THEMES: Array<{id: DatapadTheme; label: string}> = [
@@ -80,13 +79,18 @@ export default function App() {
     exportBackupJson,
     runtimeStatus,
     isProbing,
+    probeProgress,
     runLiveProbes,
+    cancelProbes,
     updateServiceUrl,
   } = useHomeArkStore();
 
+  const howlMicBusy = reserve(React);
+  const effectiveHowlMicLock = howlMicBusy || config.howlMicLockActive;
+
   const [activeSection, setActiveSection] = useState<HudSection>('command');
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirmation | null>(null);
+  const [pendingArkDraft, setPendingArkDraft] = useState<string>('');
   const [clockNow, setClockNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -115,7 +119,7 @@ export default function App() {
       setPendingConfirm({
         title: 'Disengage Cloud Isolation & Unlock N.O.V.A.',
         description:
-          'Unlocking N.O.V.A. allows explicitly submitted online research prompts to call server-side Gemini (gemini-4-hydrogen) with Google Search grounding. Private HomeArk data is never sent automatically and always requires an outbound preview approval.',
+          'Unlocking N.O.V.A. allows explicitly submitted online research prompts to call server-side Gemini (gemini-4-hydrogen) with Google Search grounding. Private HomeArk data, A.R.K. history, audio, and Howl messages are never sent automatically.',
         risk: 'high',
         confirmLabel: 'Authorize & Unlock N.O.V.A.',
         onConfirm: () => {
@@ -156,25 +160,24 @@ export default function App() {
       if (lower.includes('system briefing') || lower.includes('status report') || lower === 'briefing') {
         const probeable = config.services.filter((s) => s.probeable);
         const online = probeable.filter((s) => s.status === 'online').length;
-        const offline = probeable.filter((s) => s.status === 'unreachable').length;
-        const unverified = probeable.filter((s) => s.status === 'unverified').length;
-        const reply = `HomeArk Command briefing. ${online} of ${probeable.length} probeable endpoints are verified online, ${offline} unreachable, and ${unverified} awaiting live probe. Cloud Isolation is currently ${
-          config.cloudIsolationEngaged ? 'engaged' : 'disengaged'
-        }. Active Datapad theme is ${config.theme}.`;
+        const offline = probeable.length - online;
+        const reply = `HomeArk Command briefing. ${online} of ${probeable.length} endpoints are reachable and ${offline} require attention or Windows desktop verification. Cloud Isolation is ${
+          config.cloudIsolationEngaged ? 'engaged' : 'open'
+        }. Active colourway is ${config.theme}.`;
         appendAudit({
           actor: 'A.R.K.',
           actionId: 'run_diagnostics',
-          summary: 'Delivered spoken/text verified system briefing.',
+          summary: 'Delivered verified system briefing.',
           outcome: 'allowed',
         });
         return {handled: true, reply};
       }
 
       if (lower.includes('run diagnostics') || lower.includes('probe endpoints') || lower.includes('verify services')) {
-        runLiveProbes(undefined, 'A.R.K.');
+        void runLiveProbes(undefined, 'A.R.K.');
         return {
           handled: true,
-          reply: 'Initiating live HTTP reachability probes across configured HomeArk endpoints now.',
+          reply: 'Checking configured HomeArk endpoints now.',
         };
       }
 
@@ -183,7 +186,7 @@ export default function App() {
         appendAudit({
           actor: 'A.R.K.',
           actionId: 'open_emergency_reference',
-          summary: 'Navigated HUD to Knowledge & Emergency Centre (priority precedence).',
+          summary: 'Navigated HUD to Knowledge & Emergency Centre.',
           outcome: 'allowed',
         });
         return {
@@ -195,22 +198,22 @@ export default function App() {
 
       if (lower.includes('open howl') || lower.includes('show howl')) {
         setActiveSection('howl');
-        return {handled: true, reply: 'Opening Howl Communications Hub.'};
+        return {handled: true, reply: 'Opening embedded Howl tab.'};
       }
 
       if (lower.includes('open services') || lower.includes('show services')) {
         setActiveSection('services');
-        return {handled: true, reply: 'Opening all 16 HomeArk service modules.'};
+        return {handled: true, reply: 'Opening HomeArk service directory.'};
       }
 
       if (lower.includes('open security') || lower.includes('audit log')) {
         setActiveSection('security');
-        return {handled: true, reply: 'Opening Security, Policy, and Audit Console.'};
+        return {handled: true, reply: 'Opening Security and Audit Console.'};
       }
 
-      if (lower.includes('open wizard') || lower.includes('open roadmap') || lower.includes('open setup')) {
+      if (lower.includes('open settings') || lower.includes('open setup')) {
         setActiveSection('setup');
-        return {handled: true, reply: 'Opening Workstation Setup Wizard and Master Roadmap.'};
+        return {handled: true, reply: 'Opening Settings.'};
       }
 
       if (lower.includes('open command') || lower.includes('command centre')) {
@@ -268,7 +271,7 @@ export default function App() {
         return {
           handled: true,
           reply:
-            'Command blocked by least-privilege security policy. Neither A.R.K. nor N.O.V.A. is permitted to execute arbitrary shell or SSH commands.',
+            'Command blocked by least-privilege security policy. Neither A.R.K. nor N.O.V.A. can execute arbitrary shell commands.',
         };
       }
 
@@ -298,42 +301,16 @@ export default function App() {
             content: result.reply!,
             timestamp: new Date().toISOString(),
             profile: config.arkActiveProfile,
-            model: 'HUD Allowlist Engine (Voice)',
+            model: 'HUD Allowlist Engine (Local)',
           },
         ]);
         if (config.voice.autoSpeakReplies) {
           voice.speak(result.reply, 'ark');
         }
       } else {
-        // Route general voice query to Dual AI Deck cleanly
+        // Place dictated text into A.R.K. draft composer for review before sending
+        setPendingArkDraft(transcript);
         setActiveSection('intelligence');
-        setArkMessages((prev) => [
-          ...prev,
-          {
-            id: `ark-v-u-${Date.now()}`,
-            persona: 'ark',
-            role: 'user',
-            content: `[Voice] ${transcript}`,
-            timestamp: new Date().toISOString(),
-            profile: config.arkActiveProfile,
-          },
-          {
-            id: `ark-v-a-${Date.now() + 1}`,
-            persona: 'ark',
-            role: 'assistant',
-            content:
-              'Voice transcript captured. Use Transmit in the A.R.K. deck once your HomeArk Ollama bridge is reachable, or issue a local HUD command such as "System briefing", "Run diagnostics", or "Open Emergency Centre".',
-            timestamp: new Date().toISOString(),
-            profile: config.arkActiveProfile,
-            model: 'Voice Router (Local)',
-          },
-        ]);
-        if (config.voice.autoSpeakReplies) {
-          voice.speak(
-            'Transcript captured in the Dual Intelligence Deck. Local HUD directives are ready.',
-            'ark'
-          );
-        }
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -342,7 +319,7 @@ export default function App() {
 
   const voice = useVoiceEngine({
     voiceConfig: config.voice,
-    howlMicLockActive: config.howlMicLockActive,
+    howlMicLockActive: effectiveHowlMicLock,
     onTranscriptCommand: handleVoiceTranscript,
   });
 
@@ -368,7 +345,7 @@ export default function App() {
   const requestRollback = (cp: ConfigCheckpoint) => {
     setPendingConfirm({
       title: `Rollback to "${cp.label}"`,
-      description: `Restore Datapad theme (${cp.theme}), Ollama bridge (${cp.ollamaBridgeUrl}), Cloud Isolation posture, model profiles, and service endpoints from ${new Date(
+      description: `Restore Datapad colourway (${cp.theme}), Cloud Isolation posture, A.R.K. voice, and saved service routes from ${new Date(
         cp.createdAt
       ).toLocaleString('en-GB')}?`,
       risk: 'medium',
@@ -384,7 +361,7 @@ export default function App() {
     setPendingConfirm({
       title: 'Export Local Configuration & Audit Backup',
       description:
-        'Download a local JSON snapshot containing your HomeArk endpoint URLs, checkpoints, and security audit log. Keep exported backups inside encrypted storage.',
+        'Download a local JSON snapshot containing your settings, checkpoints, and security audit log.',
       risk: 'medium',
       confirmLabel: 'Download Backup JSON',
       onConfirm: () => {
@@ -447,7 +424,7 @@ export default function App() {
     });
   };
 
-  // AMBIENT MODE: Minimalist full-viewport A.R.K. presence + clock + voice controls
+  // AMBIENT MODE: Minimalist full-viewport cinematic holographic presence + clock + voice
   if (config.displayMode === 'ambient') {
     const probeable = config.services.filter((s) => s.probeable);
     const online = probeable.filter((s) => s.status === 'online').length;
@@ -459,7 +436,7 @@ export default function App() {
           </span>
           <div className="flex items-center gap-3">
             <span className="font-mono">
-              {config.cloudIsolationEngaged ? 'Cloud Isolated' : 'N.O.V.A. Unlocked'}
+              {config.cloudIsolationEngaged ? 'Cloud Isolation Engaged' : 'N.O.V.A. Unlocked'}
             </span>
             <button
               type="button"
@@ -477,7 +454,7 @@ export default function App() {
             theme={config.theme}
             state={voice.isListening ? 'listening' : voice.isSpeaking ? 'speaking' : 'idle'}
             audioLevel={voice.audioLevel}
-            size={260}
+            size={320}
           />
           <div>
             <div className="font-mono text-5xl font-semibold tracking-tight text-slate-100">
@@ -498,10 +475,10 @@ export default function App() {
             <button
               type="button"
               onClick={handleTogglePushToTalk}
-              disabled={config.voice.micKillSwitch || config.howlMicLockActive}
+              disabled={config.voice.micKillSwitch || effectiveHowlMicLock}
               className="datapad-chamfer-sm inline-flex items-center gap-2 border hud-border-strong bg-white/5 px-5 py-2.5 text-xs font-semibold hud-primary-text hover:bg-white/10 disabled:opacity-40 cursor-pointer"
             >
-              {config.voice.micKillSwitch ? (
+              {config.voice.micKillSwitch || effectiveHowlMicLock ? (
                 <MicOff className="h-4 w-4" />
               ) : (
                 <Mic className="h-4 w-4" />
@@ -545,7 +522,7 @@ export default function App() {
     );
   }
 
-  // DESKTOP OVERLAY MODE: Compact docked Windows 11 companion strip for multi-monitor edge
+  // DESKTOP OVERLAY MODE: Compact docked Windows 11 companion strip
   if (config.displayMode === 'overlay') {
     const probeable = config.services.filter((s) => s.probeable);
     const online = probeable.filter((s) => s.status === 'online').length;
@@ -559,7 +536,7 @@ export default function App() {
               </h1>
               <p className="font-mono text-[11px] hud-muted-text">
                 {clockNow.toLocaleTimeString('en-GB', {hour12: false})} ·{' '}
-                {config.cloudIsolationEngaged ? 'Cloud Isolated' : 'N.O.V.A. Open'}
+                {config.cloudIsolationEngaged ? 'Cloud Isolation' : 'N.O.V.A. Open'}
               </p>
             </div>
             <button
@@ -577,7 +554,7 @@ export default function App() {
               theme={config.theme}
               state={voice.isListening ? 'listening' : voice.isSpeaking ? 'speaking' : 'idle'}
               audioLevel={voice.audioLevel}
-              size={84}
+              size={104}
             />
             <div className="space-y-1.5 text-xs">
               <div className="font-semibold text-slate-100">A.R.K. Companion Active</div>
@@ -588,7 +565,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleTogglePushToTalk}
-                  disabled={config.voice.micKillSwitch || config.howlMicLockActive}
+                  disabled={config.voice.micKillSwitch || effectiveHowlMicLock}
                   className="inline-flex items-center gap-1.5 border hud-border-strong px-2.5 py-1 text-xs hud-primary-text hover:bg-white/5 disabled:opacity-40 cursor-pointer"
                 >
                   <Mic className="h-3 w-3" />
@@ -600,7 +577,7 @@ export default function App() {
                   disabled={isProbing}
                   className="border hud-border px-2.5 py-1 text-xs text-slate-300 hover:bg-white/5 cursor-pointer"
                 >
-                  Probe
+                  Check
                 </button>
               </div>
             </div>
@@ -627,351 +604,320 @@ export default function App() {
     );
   }
 
-  // STANDARD WINDOWED & FULL-SCREEN WORKSPACE SHELL
+  // STANDARD WINDOWED & FULL-SCREEN CINEMATIC HUD SHELL (Screenshot Layout + Floating Bottom Dock)
   return (
     <div className="min-h-screen hud-bg hud-grid-bg text-slate-100 flex flex-col">
-      {/* Top Bar Contract: Strict 3 Zones (Wordmark — Core Nav — Primary Action) */}
+      {/* Slim Top Command Header: Wordmark · Colourway & Mode · Clock & Native Controls */}
       <header
-        className="sticky top-0 z-30 h-14 border-b hud-border hud-surface px-4 lg:px-6 flex items-center justify-between gap-8"
+        className="sticky top-0 z-30 h-12 border-b hud-border hud-surface px-4 lg:px-6 flex items-center justify-between gap-4 backdrop-blur-md"
         style={{WebkitAppRegion: 'drag'} as React.CSSProperties}
       >
-        {/* Zone 1: Single-line Brand Wordmark */}
         <div
-          className="flex items-center gap-3 shrink-0"
+          className="flex items-center gap-4 shrink-0"
           style={{WebkitAppRegion: 'no-drag'} as React.CSSProperties}
         >
-          <button
-            type="button"
-            onClick={() => setMobileNavOpen((o) => !o)}
-            className="lg:hidden p-1.5 text-slate-300 hover:text-white cursor-pointer"
-            aria-label="Toggle module navigation"
-          >
-            {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
           <button
             type="button"
             onClick={() => setActiveSection('command')}
-            className="font-display text-lg font-bold tracking-wide text-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-display text-base font-bold tracking-wider text-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
           >
             HomeArk Command
           </button>
+          <span
+            className={`hidden sm:inline-flex items-center font-mono text-[11px] ${
+              config.cloudIsolationEngaged ? 'text-emerald-400' : 'text-amber-400'
+            }`}
+          >
+            Cloud Isolation: {config.cloudIsolationEngaged ? 'ENGAGED' : 'OPEN'}
+          </span>
         </div>
 
-        {/* Zone 2: 5 concise single-line text nav links */}
-        <nav
-          className="hidden xl:flex items-center gap-6 text-xs font-medium text-slate-300"
+        {/* Center Compact Datapad Colourway + Display Modes */}
+        <div
+          className="hidden md:flex items-center gap-3"
           style={{WebkitAppRegion: 'no-drag'} as React.CSSProperties}
         >
-          {[
-            {id: 'command' as HudSection, label: 'Command'},
-            {id: 'intelligence' as HudSection, label: 'Dual AI'},
-            {id: 'howl' as HudSection, label: 'Howl'},
-            {id: 'services' as HudSection, label: 'Services'},
-            {id: 'security' as HudSection, label: 'Security'},
-          ].map((link) => (
+          <div className="flex items-center border hud-border p-0.5 text-[11px]">
+            {THEMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setConfig((prev) => ({...prev, theme: t.id}))}
+                className={`px-2.5 py-1 font-medium cursor-pointer transition-colors ${
+                  config.theme === t.id
+                    ? 'bg-white/10 hud-primary-text'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="hidden lg:flex items-center border hud-border p-0.5 text-[11px]">
             <button
-              key={link.id}
               type="button"
-              onClick={() => setActiveSection(link.id)}
-              className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeSection === link.id
-                  ? 'hud-primary-text border-b border-current'
-                  : 'hover:text-white'
+              onClick={() => setDisplayMode('windowed')}
+              title="Windowed mode"
+              className={`inline-flex items-center gap-1 px-2 py-1 cursor-pointer ${
+                config.displayMode === 'windowed'
+                  ? 'bg-white/10 hud-primary-text'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              {link.label}
+              <Minimize2 className="h-3 w-3" />
+              <span>Windowed</span>
             </button>
-          ))}
-        </nav>
+            <button
+              type="button"
+              onClick={() => setDisplayMode('fullscreen')}
+              title="Full-Screen mode"
+              className={`inline-flex items-center gap-1 px-2 py-1 cursor-pointer ${
+                config.displayMode === 'fullscreen'
+                  ? 'bg-white/10 hud-primary-text'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Maximize2 className="h-3 w-3" />
+              <span>Full</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDisplayMode('overlay')}
+              title="Desktop overlay mode"
+              className="inline-flex items-center gap-1 px-2 py-1 text-slate-400 hover:text-slate-200 cursor-pointer"
+            >
+              <PanelTop className="h-3 w-3" />
+              <span>Overlay</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDisplayMode('ambient')}
+              title="Ambient HUD mode"
+              className="inline-flex items-center gap-1 px-2 py-1 text-slate-400 hover:text-slate-200 cursor-pointer"
+            >
+              <Moon className="h-3 w-3" />
+              <span>Ambient</span>
+            </button>
+          </div>
+        </div>
 
-        {/* Zone 3: Single Primary Action (Win32 Desktop Window Controls / Win32 Installer) */}
+        {/* Right Zone: Local Time + Win32 Window Controls */}
         <div
           className="flex items-center gap-3 shrink-0"
           style={{WebkitAppRegion: 'no-drag'} as React.CSSProperties}
         >
-          <Win32DesktopButton />
+          <span className="hidden sm:inline font-mono text-xs text-slate-300">
+            {clockNow.toLocaleTimeString('en-GB', {hour12: false})}
+          </span>
+          <Win32DesktopButton version={runtimeStatus?.version || '1.4.0'} />
         </div>
       </header>
 
-      {/* Main Workspace Frame: Left Module Rail + Active Stage */}
-      <div className="flex-1 flex min-h-0">
-        {/* Desktop Left Navigation & HUD Calibration Rail */}
-        <aside
-          className={`${
-            mobileNavOpen ? 'fixed inset-y-14 left-0 z-40 block w-64 shadow-2xl' : 'hidden'
-          } lg:static lg:block lg:w-64 shrink-0 border-r hud-border hud-surface p-4 flex flex-col justify-between gap-6`}
-        >
-          <div className="space-y-6">
-            {/* Primary Module Navigation */}
-            <div className="space-y-1">
-              <div className="px-2.5 pb-1.5 text-[11px] font-medium hud-muted-text">
-                Command Modules
-              </div>
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const active = activeSection === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveSection(item.id);
-                      setMobileNavOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                      active
-                        ? 'border hud-border-strong bg-white/[0.06] hud-primary-text'
-                        : 'border border-transparent text-slate-300 hover:bg-white/[0.03] hover:text-white'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span className="truncate">{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+      {/* Main Cinematic Viewport Stage (bottom padding clears floating HUD dock) */}
+      <main className="flex-1 min-w-0 px-4 pt-4 pb-24 lg:px-6 overflow-y-auto">
+        <div className="mx-auto max-w-[1560px]">
+          {activeSection === 'command' && (
+            <CommandCentreView
+              config={config}
+              runtimeStatus={runtimeStatus}
+              auditLog={auditLog}
+              isProbing={isProbing}
+              probeProgress={probeProgress}
+              isListening={voice.isListening}
+              isSpeaking={voice.isSpeaking}
+              audioLevel={voice.audioLevel}
+              interimTranscript={voice.interimTranscript}
+              playbackError={voice.playbackError}
+              onRunProbes={(ids) => void runLiveProbes(ids, 'Operator')}
+              onCancelProbes={cancelProbes}
+              onNavigate={setActiveSection}
+              onTogglePushToTalk={handleTogglePushToTalk}
+              onStopSpeaking={voice.stopSpeaking}
+              onUpdateVoiceConfig={(change) =>
+                setConfig((prev) => ({...prev, voice: {...prev.voice, ...change}}))
+              }
+              onPlayVoiceSample={voice.playLocalSample}
+              onSendQuickDraft={(draft) => {
+                setPendingArkDraft(draft);
+                setActiveSection('intelligence');
+              }}
+            />
+          )}
 
-            {/* Datapad Colourway Switcher */}
-            <div className="border-t hud-border pt-4 space-y-2">
-              <div className="px-1 text-[11px] font-medium hud-muted-text">Datapad Colourway</div>
-              <div className="grid grid-cols-3 gap-1 border hud-border p-1">
-                {THEMES.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setConfig((prev) => ({...prev, theme: t.id}))}
-                    className={`py-1.5 text-xs font-medium cursor-pointer ${
-                      config.theme === t.id
-                        ? 'bg-white/10 hud-primary-text'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+          {activeSection === 'intelligence' && (
+            <DualIntelligenceView
+              config={config}
+              arkMessages={arkMessages}
+              novaMessages={novaMessages}
+              initialDraft={pendingArkDraft}
+              onConsumeInitialDraft={() => setPendingArkDraft('')}
+              isListening={voice.isListening}
+              isSpeaking={voice.isSpeaking}
+              audioLevel={voice.audioLevel}
+              interimTranscript={voice.interimTranscript}
+              voiceError={voice.voiceError}
+              playbackError={voice.playbackError}
+              availableVoices={voice.availableVoices}
+              novaBackendConfigured={Boolean(runtimeStatus?.capabilities.novaGeminiConfigured)}
+              ownerBridgeAvailable={Boolean(runtimeStatus?.capabilities.ownerBridgeAvailable)}
+              onUpdateConfig={setConfig}
+              onAppendArkMessage={(msg) => setArkMessages((prev) => [...prev, msg])}
+              onUpdateLastArkMessage={(patch) =>
+                setArkMessages((prev) =>
+                  prev.map((m, idx) => (idx === prev.length - 1 ? {...m, ...patch} : m))
+                )
+              }
+              onClearArkHistory={() => {
+                setArkMessages([]);
+                appendAudit({
+                  actor: 'Operator',
+                  actionId: 'clear_ark_history',
+                  summary: 'Cleared isolated A.R.K. local conversation history.',
+                  outcome: 'allowed',
+                });
+              }}
+              onAppendNovaMessage={(msg) => setNovaMessages((prev) => [...prev, msg])}
+              onUpdateLastNovaMessage={(content, sources, error) =>
+                setNovaMessages((prev) =>
+                  prev.map((m, idx) =>
+                    idx === prev.length - 1
+                      ? {...m, content, sources: sources ?? m.sources, error: Boolean(error)}
+                      : m
+                  )
+                )
+              }
+              onClearNovaHistory={() => {
+                setNovaMessages([]);
+                appendAudit({
+                  actor: 'Operator',
+                  actionId: 'clear_nova_history',
+                  summary: 'Cleared isolated N.O.V.A. online conversation history.',
+                  outcome: 'allowed',
+                });
+              }}
+              onRequestToggleCloudIsolation={requestToggleCloudIsolation}
+              onRequestExternalTransfer={requestExternalTransfer}
+              onTogglePushToTalk={handleTogglePushToTalk}
+              onToggleWakeWord={handleToggleWakeWord}
+              onSpeak={voice.speak}
+              onPlayVoiceSample={voice.playLocalSample}
+              onStopSpeaking={voice.stopSpeaking}
+              onExecuteLocalDirective={executeLocalDirective}
+              onNavigate={setActiveSection}
+              onAudit={(actor, actionId, summary, outcome) =>
+                appendAudit({actor, actionId, summary, outcome})
+              }
+            />
+          )}
 
-            {/* Display Mode Switcher */}
-            <div className="border-t hud-border pt-4 space-y-2">
-              <div className="px-1 text-[11px] font-medium hud-muted-text">HUD Display Mode</div>
-              <div className="grid grid-cols-2 gap-1.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setDisplayMode('windowed')}
-                  className={`inline-flex items-center justify-center gap-1.5 border py-1.5 cursor-pointer ${
-                    config.displayMode === 'windowed'
-                      ? 'hud-border-strong hud-primary-text bg-white/5'
-                      : 'hud-border text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <Minimize2 className="h-3 w-3" />
-                  <span>Windowed</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDisplayMode('fullscreen')}
-                  className={`inline-flex items-center justify-center gap-1.5 border py-1.5 cursor-pointer ${
-                    config.displayMode === 'fullscreen'
-                      ? 'hud-border-strong hud-primary-text bg-white/5'
-                      : 'hud-border text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <Maximize2 className="h-3 w-3" />
-                  <span>Full-Screen</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDisplayMode('overlay')}
-                  className="inline-flex items-center justify-center gap-1.5 border hud-border py-1.5 text-slate-400 hover:text-slate-200 cursor-pointer"
-                >
-                  <PanelTop className="h-3 w-3" />
-                  <span>Overlay</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDisplayMode('ambient')}
-                  className="inline-flex items-center justify-center gap-1.5 border hud-border py-1.5 text-slate-400 hover:text-slate-200 cursor-pointer"
-                >
-                  <Moon className="h-3 w-3" />
-                  <span>Ambient</span>
-                </button>
-              </div>
-            </div>
-          </div>
+          {activeSection === 'howl' && (
+            <HowlHubView
+              config={config}
+              isProbing={isProbing}
+              onProbeHowl={() => void runLiveProbes(['howl'], 'Operator')}
+              onToggleHowlMicLock={() => {
+                setConfig((prev) => {
+                  const nextLock = !prev.howlMicLockActive;
+                  appendAudit({
+                    actor: 'Operator',
+                    actionId: 'howl_mic_lock',
+                    summary: nextLock
+                      ? 'Engaged Howl call microphone lock (A.R.K. capture suspended).'
+                      : 'Released Howl call microphone lock.',
+                    outcome: 'allowed',
+                  });
+                  return {...prev, howlMicLockActive: nextLock};
+                });
+              }}
+              onUpdateVerificationStatus={handleUpdateHowlVerification}
+            />
+          )}
 
-          {/* Rail Footer: Cloud Isolation Quick Status & Clock */}
-          <div className="border-t hud-border pt-4 space-y-2 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="hud-muted-text">Cloud Isolation</span>
-              <span
-                className={`font-mono font-semibold ${
-                  config.cloudIsolationEngaged ? 'text-emerald-400' : 'text-amber-400'
+          {activeSection === 'knowledge' && (
+            <KnowledgeEmergencyView
+              config={config}
+              isProbing={isProbing}
+              onProbeKnowledge={() => void runLiveProbes(['emergency-centre', 'kiwix'], 'Operator')}
+              onNavigate={setActiveSection}
+            />
+          )}
+
+          {activeSection === 'services' && (
+            <ServicesGridView
+              services={config.services}
+              isProbing={isProbing}
+              onRunProbes={(ids) => void runLiveProbes(ids, 'Operator')}
+              onUpdateServiceUrl={updateServiceUrl}
+              onNavigate={setActiveSection}
+            />
+          )}
+
+          {activeSection === 'security' && (
+            <SecurityAuditView
+              config={config}
+              auditLog={auditLog}
+              checkpoints={checkpoints}
+              onRequestToggleCloudIsolation={requestToggleCloudIsolation}
+              onCreateCheckpoint={createCheckpoint}
+              onRequestRollback={requestRollback}
+              onRequestExportBackup={requestExportBackup}
+              onAudit={(actor, actionId, summary, outcome) =>
+                appendAudit({actor, actionId, summary, outcome})
+              }
+            />
+          )}
+
+          {activeSection === 'setup' && (
+            <SetupRoadmapView
+              config={config}
+              runtimeStatus={runtimeStatus}
+              isProbing={isProbing}
+              onUpdateConfig={setConfig}
+              onRunProbes={() => void runLiveProbes(undefined, 'Operator')}
+              onCreateCheckpoint={createCheckpoint}
+              onUpdateGateStatus={handleUpdateGateStatus}
+              onPlayVoiceSample={voice.playLocalSample}
+            />
+          )}
+        </div>
+      </main>
+
+      {/* Centered Floating Bottom HUD Dock (Screenshot Signature Navigation) */}
+      <nav
+        aria-label="HomeArk Command Navigation"
+        className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 max-w-[96vw] overflow-x-auto"
+      >
+        <div className="hud-dock datapad-chamfer-sm flex items-center gap-1 px-2 py-1.5">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveSection(item.id)}
+                className={`relative flex flex-col items-center justify-center gap-1 px-3.5 py-1.5 min-w-[74px] transition-colors cursor-pointer ${
+                  active
+                    ? 'hud-primary-text bg-white/[0.06]'
+                    : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.03]'
                 }`}
               >
-                {config.cloudIsolationEngaged ? 'ENGAGED' : 'OPEN'}
-              </span>
-            </div>
-            <div className="flex items-center justify-between font-mono hud-muted-text">
-              <span>Local Time</span>
-              <span className="text-slate-200">
-                {clockNow.toLocaleTimeString('en-GB', {hour12: false})}
-              </span>
-            </div>
-          </div>
-        </aside>
-
-        {/* Active Viewport Stage */}
-        <main className="flex-1 min-w-0 p-5 lg:p-8 overflow-y-auto">
-          <div className="mx-auto max-w-[1320px]">
-            {activeSection === 'command' && (
-              <CommandCentreView
-                config={config}
-                runtimeStatus={runtimeStatus}
-                isProbing={isProbing}
-                isListening={voice.isListening}
-                isSpeaking={voice.isSpeaking}
-                audioLevel={voice.audioLevel}
-                interimTranscript={voice.interimTranscript}
-                onRunProbes={(ids) => runLiveProbes(ids, 'Operator')}
-                onNavigate={setActiveSection}
-                onTogglePushToTalk={handleTogglePushToTalk}
-                onStopSpeaking={voice.stopSpeaking}
-              />
-            )}
-
-            {activeSection === 'intelligence' && (
-              <DualIntelligenceView
-                config={config}
-                arkMessages={arkMessages}
-                novaMessages={novaMessages}
-                isListening={voice.isListening}
-                isSpeaking={voice.isSpeaking}
-                audioLevel={voice.audioLevel}
-                interimTranscript={voice.interimTranscript}
-                voiceError={voice.voiceError}
-                availableVoices={voice.availableVoices}
-                novaBackendConfigured={Boolean(runtimeStatus?.capabilities.novaGeminiConfigured)}
-                onUpdateConfig={setConfig}
-                onAppendArkMessage={(msg) => setArkMessages((prev) => [...prev, msg])}
-                onUpdateLastArkMessage={(content, error) =>
-                  setArkMessages((prev) =>
-                    prev.map((m, idx) =>
-                      idx === prev.length - 1 ? {...m, content, error: Boolean(error)} : m
-                    )
-                  )
-                }
-                onClearArkHistory={() => {
-                  setArkMessages([]);
-                  appendAudit({
-                    actor: 'Operator',
-                    actionId: 'clear_ark_history',
-                    summary: 'Cleared isolated A.R.K. local conversation history.',
-                    outcome: 'allowed',
-                  });
-                }}
-                onAppendNovaMessage={(msg) => setNovaMessages((prev) => [...prev, msg])}
-                onUpdateLastNovaMessage={(content, sources, error) =>
-                  setNovaMessages((prev) =>
-                    prev.map((m, idx) =>
-                      idx === prev.length - 1
-                        ? {...m, content, sources: sources ?? m.sources, error: Boolean(error)}
-                        : m
-                    )
-                  )
-                }
-                onClearNovaHistory={() => {
-                  setNovaMessages([]);
-                  appendAudit({
-                    actor: 'Operator',
-                    actionId: 'clear_nova_history',
-                    summary: 'Cleared isolated N.O.V.A. online conversation history.',
-                    outcome: 'allowed',
-                  });
-                }}
-                onRequestToggleCloudIsolation={requestToggleCloudIsolation}
-                onRequestExternalTransfer={requestExternalTransfer}
-                onTogglePushToTalk={handleTogglePushToTalk}
-                onToggleWakeWord={handleToggleWakeWord}
-                onSpeak={voice.speak}
-                onStopSpeaking={voice.stopSpeaking}
-                onExecuteLocalDirective={executeLocalDirective}
-                onNavigate={setActiveSection}
-                onAudit={(actor, actionId, summary, outcome) =>
-                  appendAudit({actor, actionId, summary, outcome})
-                }
-              />
-            )}
-
-            {activeSection === 'howl' && (
-              <HowlHubView
-                config={config}
-                isProbing={isProbing}
-                onProbeHowl={() => runLiveProbes(['howl'], 'Operator')}
-                onToggleHowlMicLock={() => {
-                  setConfig((prev) => {
-                    const nextLock = !prev.howlMicLockActive;
-                    appendAudit({
-                      actor: 'Operator',
-                      actionId: 'howl_mic_lock',
-                      summary: nextLock
-                        ? 'Engaged Howl call microphone lock (A.R.K. listening suspended).'
-                        : 'Released Howl call microphone lock.',
-                      outcome: 'allowed',
-                    });
-                    return {...prev, howlMicLockActive: nextLock};
-                  });
-                }}
-                onUpdateVerificationStatus={handleUpdateHowlVerification}
-              />
-            )}
-
-            {activeSection === 'knowledge' && (
-              <KnowledgeEmergencyView
-                config={config}
-                isProbing={isProbing}
-                onProbeKnowledge={() => runLiveProbes(['emergency-centre', 'kiwix'], 'Operator')}
-                onSpeakEmergency={(text) => voice.speak(text, 'ark')}
-              />
-            )}
-
-            {activeSection === 'services' && (
-              <ServicesGridView
-                services={config.services}
-                isProbing={isProbing}
-                onRunProbes={(ids) => runLiveProbes(ids, 'Operator')}
-                onUpdateServiceUrl={updateServiceUrl}
-              />
-            )}
-
-            {activeSection === 'security' && (
-              <SecurityAuditView
-                config={config}
-                auditLog={auditLog}
-                checkpoints={checkpoints}
-                onRequestToggleCloudIsolation={requestToggleCloudIsolation}
-                onCreateCheckpoint={createCheckpoint}
-                onRequestRollback={requestRollback}
-                onRequestExportBackup={requestExportBackup}
-                onAudit={(actor, actionId, summary, outcome) =>
-                  appendAudit({actor, actionId, summary, outcome})
-                }
-              />
-            )}
-
-            {activeSection === 'setup' && (
-              <SetupRoadmapView
-                config={config}
-                isProbing={isProbing}
-                onUpdateConfig={setConfig}
-                onRunProbes={() => runLiveProbes(undefined, 'Operator')}
-                onCreateCheckpoint={createCheckpoint}
-                onUpdateGateStatus={handleUpdateGateStatus}
-              />
-            )}
-          </div>
-        </main>
-      </div>
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="font-display text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap">
+                  {item.label}
+                </span>
+                {active && (
+                  <span
+                    className="absolute bottom-0 left-2 right-2 h-0.5"
+                    style={{backgroundColor: 'var(--hud-primary)'}}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* Confirmation & Outbound Payload Preview Modal */}
       <ConfirmationModal

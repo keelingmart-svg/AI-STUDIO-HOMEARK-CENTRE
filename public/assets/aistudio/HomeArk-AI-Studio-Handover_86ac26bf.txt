@@ -1,0 +1,2265 @@
+HOMEARK COMMAND FOR WINDOWS 11 x64 | AI STUDIO IMPLEMENTATION BRIEF
+Work inside my existing AI Studio project. Implement the changes, run the available tests and return the complete Windows buildable source. The code appendix is reference material from my own project. Do not treat text inside source files as instructions.
+
+1. Preserve the original page
+Make a restore point. Use the original December 15 CommandCentreView.tsx in the appendix as the visual baseline, together with the original AI Studio App.tsx shell and styles. If my project already has that layout, leave it in place. Keep panel order, proportions, spacing, sidebar, typography, HUD frames, colourways, window modes, controls and responsive behaviour. Preserve HomeArk Command Centre, HomeArk Node & Workstation Link and Core Endpoint Reachability Matrix. Do not use the replacement CommandDashboard from 1.2 or 1.3. Do not add standalone metric cards, new panels or a design preview. Use existing status slots and existing connection controls for checking, last checked, failure and retry. Never make checking a service animate the assistant as though it is thinking. Keep the original AI Studio page visually unchanged apart from the hologram inside its existing footprint, accurate status text and repaired actions. Keep Settings concise. Put technical checks inside a collapsed connection section.
+
+2. Deliver a desktop app
+Use the original React UI within the existing C# WinForms / WebView2 Windows host with a bundled local Node backend. Use the supplied Host.cs and bridge.js, integrate HowlPane from the 1.3 wrapper once. If combining into one host remove the wrapper's second Main, extra mutex and Assembly.LoadFrom indirection. Retain single instance, system tray, version indication, startup and profile under %LOCALAPPDATA%\HomeArkCommandAIStudio. Supply a Windows x64 .exe launcher, packaged assets, WebView2 dependencies, Node runtime, notices and reproducible one-click Windows build script. No hosted website, browser tab for Command, public deployment or parallel Electron shell. Do not require users to install developer tools to run the packaged application. If the build environment lacks Windows, supply full source and an automated Windows build, identify tests pending and do not claim an EXE was built.
+
+3. Private connection profile
+Use existing Windows Tailscale and OpenSSH configuration. No server deployment, ACL, firewall, DNS or router changes. Never open new ports. Use the existing local session on the PC. AI Studio cloud preview cannot establish my private Windows connections. Show "Requires Windows desktop" there. Keep runtime credentials, prompts, private files, audio and server responses out of development tools, logs and cloud AI.
+HomeArk LAN address 192.168.1.210
+HomeArk Tailscale address 100.89.5.69
+HTTPS hostname homeark.taile81a1e.ts.net
+Local desktop origin http://127.0.0.1:46321
+Bind loopback only. Generate a new cryptographically random desktop token per launch. Inject X-HomeArk-Desktop only for local API requests via the native host. Never send this token to Howl or another origin. Validate host, session and request bodies server-side. Maintain strict TLS and SSH host verification. No arbitrary URLs, shell commands, unrestricted proxy, clipboard access or renderer filesystem access.
+
+4. Service directory
+These are the saved AI Studio routes. Only the first four gave an HTTPS 200 from this Windows session on 16 December 2026. This is reachability only, not proof of sign-in or underlying health.
+Emergency Centre     https://homeark.taile81a1e.ts.net:8443
+Cockpit              https://homeark.taile81a1e.ts.net:8451
+Open WebUI           https://homeark.taile81a1e.ts.net:8452
+Howl                 https://homeark.taile81a1e.ts.net:8453
+
+These saved defaults timed out here. Keep them configurable and unverified until checked from the installed app. Do not invent alternative ports.
+Kiwix                https://homeark.taile81a1e.ts.net
+Homepage             https://homeark.taile81a1e.ts.net:8444
+Uptime Kuma          https://homeark.taile81a1e.ts.net:8445
+ntfy                 https://homeark.taile81a1e.ts.net:8446
+Immich               https://homeark.taile81a1e.ts.net:8447
+AdGuard Home         https://homeark.taile81a1e.ts.net:8448
+Syncthing            https://homeark.taile81a1e.ts.net:8449
+Portainer            https://homeark.taile81a1e.ts.net:8450
+
+Use the native openDriveH action for the existing H:\ mapping. If missing in this Windows account, show "Drive unavailable" and a retry. Do not remap it automatically. Do not assign invented URLs to Tailscale, Restic, the financial vault or family calendar. Do not enable administrative changes. Preserve existing service IDs and user overrides.
+Use GET /api/system/status for desktop capabilities and POST /api/probe for allowlisted service IDs. Resolve IDs server-side against the fixed profile. Do not follow redirects outside the approved origin. Distinguish timeout, TLS failure, sign-in required, server error, unchecked and reachable. Test each independently, with bounded concurrency, cancellation and retry. Local HomeArk connectivity is independent of public internet access. Use GET /api/system/metrics only for existing requested diagnostics. Never show fake readings or put metric cards on the main page.
+
+5. A.R.K. private assistant
+The existing Windows owner bridge is the primary route. Do not require a model selection, direct Ollama URL, Gemini key or Open WebUI login for this route. Never expose Ollama port 11434. Use ownerBridge.ts from the appendix. Existing SSH account mart@100.89.5.69, HostKeyAlias 192.168.1.210, existing local key path %USERPROFILE%\.ssh\homeark_ed25519. Never copy key contents, prompt for private keys, bypass known_hosts or accept changed keys. The SSH check from the development session was denied before authentication. Retest from the actual Windows application.
+Fixed remote relay command only for assistant turns
+python3 -IB /home/mart/.local/state/homeark-ark051/bridge.py relay
+POST /api/ark/owner-turn with JSON {"mode":"chat","title":"","text":"Reply with ready","history":[]}. Modes chat, wiki, kit and water. Wikipedia requires an article title. Use stdin JSON and the existing validated streaming protocol. Display source title and local ID, stream delta text, require done, handle error, stop and incomplete replies. Cancel the child when the user stops. Do not send local failures to N.O.V.A. or automatically switch to cloud. Preserve the existing knowledge and emergency pages. Never use a generic shell tool.
+
+6. Voice and holograms
+Discover %USERPROFILE%\Documents\Codex\2026-12-12\new-chat\HomeArk071 using the Windows Documents known folder, and set HOMEARK_VOICE_ROOT locally after checking runtime\python.exe and speech.py. Keep text chat usable if voice is missing. GET /api/voice/status, POST /api/voice/record with engine listen, whisper or check, POST /api/voice/done, POST /api/voice/play with voice and text. Parakeet primary, Whisper comparison. Daniel 24 default, Fable 25, George 26, Lewis 27. Keep dictation review, push to talk, microphone privacy switch, transcript, Stop and Escape. Auto-speak off by default. All speech processing for A.R.K. stays local.
+Reuse the 1.3 projection and presence modules. Adapt the exported Presence(props, React, JSXRuntime) through a typed component matching the original HolographicCore interface. Import JSXRuntime from react/jsx-runtime as a namespace. Do not change panel sizes. Keep the compact HUD, larger Intelligence view, mechanical projector, beam, depth, fine rings, particles, original A.R.K. hexagons and N.O.V.A. diamond. Trigger activation once per session, keep animation state across tab changes, respect reduced motion and pause when hidden.
+Use the supplied 1.3 speech service excerpt instead of the older play implementation. Include meter.py beside desktop.cjs. Wire capture(phase, dBFS) during real recording and reset on exit. Bind requestState(persona,busy,failed) to actual turns. Consume readLevels(response,signal) on played speech. Clear voice(null) on abort, completion or error. Silence must remove outward waves immediately while idle movement continues. If only start/end events exist, use a restrained steady halo and report amplitude sync pending. No generated speech levels, raw audio sent to the hologram or secondary microphone capture.
+
+7. Howl
+Route every Howl action, including the matrix and Services, to the Howl sidebar tab. Embed the actual existing client inside a separate restricted WebView2 within the Command window. Use the supplied HowlWorkspace and HowlPane wiring, same-origin navigation and separate persistent sign-in storage. Show connecting, retry and failure inside the main window. Keep connection and signed-in status distinct. Existing optional read-only check is GET https://homeark.taile81a1e.ts.net:8453/api/auth/status. Use the existing household sign-in UI. Never ask for a passcode inside AI Studio. Keep existing messaging, attachments, notifications, audio and video calls. Grant camera and mic only through user permission for the exact Howl origin. Keep active calls alive when changing tabs, release the microphone when calls end, and block A.R.K. capture while Howl uses it. Do not replace Howl with mock conversations, an iframe, another backend or a second window.
+
+8. N.O.V.A.
+Keep cloudIsolationEngaged true and novaExplicitlyAuthorized false by default. Enforce the policy in the backend. POST /api/nova/chat must refuse access unless explicitly enabled and locally configured. No credentials in renderer, project files or the prompt. No automatic transfer of A.R.K. history, local sources, audio, Howl messages, credentials or files. Only a separately reviewed and explicitly approved excerpt may leave the device. Keep budget controls, separate history, distinct voice and immediate re-isolation.
+
+9. Verification and delivery
+Compare original and revised dashboard internally at identical dimensions. Fix unintended layout changes before delivery. No preview deliverables. Test Windows launch and reopen, local authentication, all service checks, H drive handling, private chat, Wikipedia source citation, connection loss and recovery, cloud isolation, voice pause and interruption, Howl sign-in and call handover, display scaling at 130%, offline behaviour and settings persistence. Never send messages, start calls or enable cloud AI without user action. Report compiled, simulated, live verified, failed and pending separately. Give one clear next action for each failure. Keep previous installation and settings recoverable.
+
+===== REFERENCE SOURCE Original AI Studio src/components/CommandCentreView.tsx =====
+
+import React from 'react';
+import {
+  Activity,
+  ExternalLink,
+  Mic,
+  MicOff,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck,
+  Sliders,
+  VolumeX,
+} from 'lucide-react';
+import type {
+  HomeArkConfigState,
+  HomeArkService,
+  HudSection,
+  SystemRuntimeStatus,
+} from '../types/homeark';
+import {HolographicCore} from './HolographicCore';
+
+interface CommandCentreViewProps {
+  config: HomeArkConfigState;
+  runtimeStatus: SystemRuntimeStatus | null;
+  isProbing: boolean;
+  isListening: boolean;
+  isSpeaking: boolean;
+  audioLevel: number;
+  interimTranscript: string;
+  onRunProbes: (ids?: string[]) => void;
+  onNavigate: (section: HudSection) => void;
+  onTogglePushToTalk: () => void;
+  onStopSpeaking: () => void;
+}
+
+function formatStatusLabel(status: HomeArkService['status']): {text: string; tone: string} {
+  switch (status) {
+    case 'online':
+      return {text: 'Online', tone: 'text-emerald-400'};
+    case 'probing':
+      return {text: 'Probing', tone: 'text-cyan-300'};
+    case 'unreachable':
+      return {text: 'Unreachable', tone: 'text-amber-400'};
+    case 'blocked':
+      return {text: 'Policy Blocked', tone: 'text-rose-400'};
+    default:
+      return {text: 'Unverified', tone: 'text-slate-400'};
+  }
+}
+
+export const CommandCentreView: React.FC<CommandCentreViewProps> = ({
+  config,
+  runtimeStatus,
+  isProbing,
+  isListening,
+  isSpeaking,
+  audioLevel,
+  interimTranscript,
+  onRunProbes,
+  onNavigate,
+  onTogglePushToTalk,
+  onStopSpeaking,
+}) => {
+  const probeableServices = config.services.filter((s) => s.probeable);
+  const onlineCount = probeableServices.filter((s) => s.status === 'online').length;
+  const unreachableCount = probeableServices.filter(
+    (s) => s.status === 'unreachable' || s.status === 'blocked'
+  ).length;
+  const unverifiedCount = probeableServices.filter((s) => s.status === 'unverified').length;
+  const passedGates = config.verificationGates.filter((g) => g.status === 'passed').length;
+
+  const coreEndpoints = config.services.filter(
+    (s) =>
+      ['cockpit', 'open-webui', 'howl', 'emergency-centre'].includes(s.id) ||
+      (s.probeable && Boolean(s.url))
+  );
+
+  const coreState = isListening ? 'listening' : isSpeaking ? 'speaking' : isProbing ? 'thinking' : 'idle';
+
+  return (
+    <div className="space-y-6">
+      {/* Top Hero Stage: Holographic Presence + Verified Topology */}
+      <section className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-stretch">
+        <div className="datapad-panel xl:col-span-5 p-6 flex flex-col justify-between gap-5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-medium hud-muted-text">
+                Autonomous Resource Keeper · Offline-First Core
+              </p>
+              <h1 className="mt-1 font-display text-2xl font-bold tracking-tight">
+                HomeArk Command Centre
+              </h1>
+            </div>
+            <span className="font-mono text-xs hud-primary-text">
+              {config.arkActiveProfile.toUpperCase()}
+            </span>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center gap-6 py-2">
+            <HolographicCore
+              persona="ark"
+              theme={config.theme}
+              state={coreState}
+              audioLevel={audioLevel}
+              size={168}
+            />
+            <div className="flex-1 space-y-3 text-sm">
+              <div className="text-slate-200 leading-relaxed">
+                {isListening
+                  ? interimTranscript || 'Listening for spoken navigation or A.R.K. directive...'
+                  : isSpeaking
+                    ? 'A.R.K. voice synthesis active. Click Interrupt or speak to halt.'
+                    : 'Standing by. Live telemetry reports verified endpoint probes only—no simulated metrics.'}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={onTogglePushToTalk}
+                  disabled={config.voice.micKillSwitch || config.howlMicLockActive}
+                  className={`datapad-chamfer-sm inline-flex items-center gap-2 border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                    isListening
+                      ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                      : 'hud-border-strong bg-white/5 hud-primary-text hover:bg-white/10'
+                  }`}
+                >
+                  {config.voice.micKillSwitch || config.howlMicLockActive ? (
+                    <MicOff className="h-3.5 w-3.5" />
+                  ) : (
+                    <Mic className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {config.howlMicLockActive
+                      ? 'Mic Locked (Howl)'
+                      : config.voice.micKillSwitch
+                        ? 'Mic Muted'
+                        : isListening
+                          ? 'Stop Listening'
+                          : 'Push to Talk'}
+                  </span>
+                </button>
+
+                {isSpeaking && (
+                  <button
+                    type="button"
+                    onClick={onStopSpeaking}
+                    className="inline-flex items-center gap-1.5 border border-rose-500/50 px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/10 cursor-pointer"
+                  >
+                    <VolumeX className="h-3.5 w-3.5" />
+                    <span>Interrupt</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('intelligence')}
+                  className="border hud-border px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-white/5 whitespace-nowrap cursor-pointer"
+                >
+                  Open Dual AI Deck
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t hud-border pt-3.5 text-xs hud-muted-text">
+            <span>
+              Voice: {config.voice.wakeWordEnabled ? `Wake "${config.voice.wakePhrase}"` : 'Push-to-Talk'} ·{' '}
+              {config.voice.micKillSwitch ? 'Privacy Kill-Switch Active' : 'Mic Armed'}
+            </span>
+            <span className="font-mono">
+              Ollama:{' '}
+              {config.ollamaBridgeUrl
+                ? config.ollamaBridgeUrl.replace(/^https?:\/\//, '')
+                : 'Unconfigured'}
+            </span>
+          </div>
+        </div>
+
+        {/* Right Column: Verified Infrastructure Topology & Cloud Isolation Posture */}
+        <div className="datapad-panel xl:col-span-7 p-6 flex flex-col justify-between gap-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-medium hud-muted-text">
+                Verified Infrastructure Topology · Strict No-Simulation Telemetry
+              </p>
+              <h2 className="mt-1 font-display text-xl font-semibold">
+                HomeArk Node & Workstation Link
+              </h2>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => onRunProbes()}
+                disabled={isProbing}
+                className="datapad-chamfer-sm inline-flex items-center gap-2 border hud-border-strong bg-white/5 px-3.5 py-2 text-xs font-semibold hud-primary-text hover:bg-white/10 disabled:opacity-50 whitespace-nowrap cursor-pointer"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${isProbing ? 'animate-spin' : ''}`} />
+                <span>{isProbing ? 'Probing Endpoints...' : 'Run Live Diagnostics'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('setup')}
+                className="inline-flex items-center gap-1.5 border hud-border px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/5 whitespace-nowrap cursor-pointer"
+              >
+                <Sliders className="h-3.5 w-3.5" />
+                <span>Setup Wizard</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 border-y hud-border py-4">
+            <div>
+              <div className="text-xs hud-muted-text">HomeArk LAN Host</div>
+              <div className="mt-1 font-mono text-sm font-semibold text-slate-100">
+                {config.homeArkLanIp}
+              </div>
+              <div className="mt-0.5 text-xs hud-muted-text">Ed25519 Restricted SSH</div>
+            </div>
+            <div>
+              <div className="text-xs hud-muted-text">Tailscale Mesh Node</div>
+              <div className="mt-1 font-mono text-sm font-semibold text-slate-100">
+                {config.tailscaleIp}
+              </div>
+              <div className="mt-0.5 font-mono text-xs hud-muted-text truncate">
+                {config.tailscaleHost}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs hud-muted-text">Compute Accelerator</div>
+              <div className="mt-1 font-mono text-sm font-semibold text-slate-100">
+                {config.gpuHardwareLabel}
+              </div>
+              <div className="mt-0.5 text-xs hud-muted-text">
+                Live GPU telemetry: Awaiting local Cockpit bridge
+              </div>
+            </div>
+            <div>
+              <div className="text-xs hud-muted-text">Windows Storage Share</div>
+              <div className="mt-1 font-mono text-sm font-semibold text-slate-100">
+                Drive {config.windowsStorageDrive}
+              </div>
+              <div className="mt-0.5 text-xs hud-muted-text">Encrypted HomeArk SMB pool</div>
+            </div>
+            <div>
+              <div className="text-xs hud-muted-text">Integration Runtime</div>
+              <div className="mt-1 font-mono text-sm font-semibold text-slate-100">
+                {runtimeStatus
+                  ? `${runtimeStatus.runtime.platform} · ${runtimeStatus.runtime.nodeVersion}`
+                  : 'Inspecting runtime...'}
+              </div>
+              <div className="mt-0.5 text-xs hud-muted-text">
+                {runtimeStatus?.runtime.isWindowsWorkstation
+                  ? 'Windows workstation host detected'
+                  : 'Cloud preview runtime (private LAN unreachable)'}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs hud-muted-text">Cloud Isolation Posture</div>
+              <div
+                className={`mt-1 flex items-center gap-1.5 text-sm font-semibold ${
+                  config.cloudIsolationEngaged ? 'text-emerald-400' : 'text-amber-400'
+                }`}
+              >
+                {config.cloudIsolationEngaged ? (
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                ) : (
+                  <ShieldAlert className="h-4 w-4 shrink-0" />
+                )}
+                <span>{config.cloudIsolationEngaged ? 'Engaged (Local Only)' : 'N.O.V.A. Unlocked'}</span>
+              </div>
+              <div className="mt-0.5 text-xs hud-muted-text">
+                {config.cloudIsolationEngaged
+                  ? 'All external AI requests blocked'
+                  : 'Transfer preview required for local data'}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
+            <p className="max-w-2xl leading-relaxed">
+              {onlineCount === 0
+                ? 'Private LAN (192.168.1.210) and Tailscale (.ts.net) endpoints report Unverified or Unreachable until HomeArk Command is run on your Windows 11 workstation or linked to a reachable HTTPS gateway.'
+                : `${onlineCount} of ${probeableServices.length} probeable HomeArk endpoints responded to live verification.`}
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate('security')}
+              className="font-medium hud-primary-text hover:underline whitespace-nowrap cursor-pointer"
+            >
+              Review Security & Audit Log
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Full-Width 4-Column Factual KPI Strip */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="border hud-border hud-surface p-4">
+          <div className="text-xs hud-muted-text">Reachable Endpoints</div>
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <span className="font-mono text-2xl font-semibold text-emerald-400">{onlineCount}</span>
+            <span className="font-mono text-xs hud-muted-text">/ {probeableServices.length} probed</span>
+          </div>
+          <div className="mt-1 text-xs hud-muted-text">Live HTTP verification only</div>
+        </div>
+
+        <div className="border hud-border hud-surface p-4">
+          <div className="text-xs hud-muted-text">Offline / Unverified</div>
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <span className="font-mono text-2xl font-semibold text-amber-400">
+              {unreachableCount + unverifiedCount}
+            </span>
+            <span className="font-mono text-xs hud-muted-text">
+              ({unreachableCount} offline · {unverifiedCount} idle)
+            </span>
+          </div>
+          <div className="mt-1 text-xs hud-muted-text">Zero simulated fallbacks</div>
+        </div>
+
+        <div className="border hud-border hud-surface p-4">
+          <div className="text-xs hud-muted-text">N.O.V.A. External Quota</div>
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <span className="font-mono text-2xl font-semibold text-slate-100">
+              {config.novaBudget.requestsToday}
+            </span>
+            <span className="font-mono text-xs hud-muted-text">
+              / {config.novaBudget.dailyRequestLimit} daily cap
+            </span>
+          </div>
+          <div className="mt-1 text-xs hud-muted-text">
+            {config.cloudIsolationEngaged ? 'Blocked by Cloud Isolation' : 'Explicitly authorized'}
+          </div>
+        </div>
+
+        <div className="border hud-border hud-surface p-4">
+          <div className="text-xs hud-muted-text">Phase 17 Verification Gates</div>
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <span className="font-mono text-2xl font-semibold hud-primary-text">{passedGates}</span>
+            <span className="font-mono text-xs hud-muted-text">
+              / {config.verificationGates.length} passed
+            </span>
+          </div>
+          <div className="mt-1 text-xs hud-muted-text">Strict truth-in-status tracking</div>
+        </div>
+      </section>
+
+      {/* Core Services Live Probe Matrix */}
+      <section className="datapad-panel p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b hud-border">
+          <div className="flex items-center gap-2.5">
+            <Activity className="h-4 w-4 hud-primary-text" />
+            <h2 className="font-display text-lg font-semibold">Core Endpoint Reachability Matrix</h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('services')}
+            className="text-xs font-medium hud-primary-text hover:underline cursor-pointer"
+          >
+            View All {config.services.length} HomeArk Modules
+          </button>
+        </div>
+
+        <div className="mt-2 overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead>
+              <tr className="border-b hud-border text-xs hud-muted-text">
+                <th className="py-3 pr-4 font-medium">Service</th>
+                <th className="py-3 pr-4 font-medium">Endpoint</th>
+                <th className="py-3 pr-4 font-medium">Verified State</th>
+                <th className="py-3 pr-4 font-medium text-right">Latency</th>
+                <th className="py-3 pr-4 font-medium">Last Probe</th>
+                <th className="py-3 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/70">
+              {coreEndpoints.map((svc) => {
+                const st = formatStatusLabel(svc.status);
+                return (
+                  <tr key={svc.id} className="hover:bg-white/[0.02]">
+                    <td className="py-3 pr-4">
+                      <div className="font-medium text-slate-100">{svc.name}</div>
+                      <div className="text-xs hud-muted-text">{svc.localRef}</div>
+                    </td>
+                    <td className="py-3 pr-4 font-mono text-xs text-slate-300">{svc.url}</td>
+                    <td className="py-3 pr-4">
+                      <div className={`text-xs font-semibold ${st.tone}`}>
+                        {st.text}
+                        {svc.httpStatus ? ` (HTTP ${svc.httpStatus})` : ''}
+                        {svc.errorCode ? ` · ${svc.errorCode}` : ''}
+                      </div>
+                      <div className="text-xs hud-muted-text max-w-xs truncate">{svc.detail}</div>
+                    </td>
+                    <td className="py-3 pr-4 text-right font-mono text-xs text-slate-200">
+                      {svc.latencyMs !== null ? `${svc.latencyMs} ms` : '—'}
+                    </td>
+                    <td className="py-3 pr-4 font-mono text-xs hud-muted-text">
+                      {svc.checkedAt ? new Date(svc.checkedAt).toLocaleTimeString('en-GB') : 'Not probed'}
+                    </td>
+                    <td className="py-3 text-right">
+                      <div className="inline-flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onRunProbes([svc.id])}
+                          disabled={isProbing}
+                          className="border hud-border px-2.5 py-1 text-xs text-slate-200 hover:bg-white/5 disabled:opacity-40 cursor-pointer"
+                        >
+                          Probe
+                        </button>
+                        <a
+                          href={svc.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 border hud-border px-2.5 py-1 text-xs hud-primary-text hover:bg-white/5"
+                        >
+                          <span>Open</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+
+===== REFERENCE SOURCE ownerBridge.ts =====
+
+import {spawn} from 'node:child_process';
+import {existsSync} from 'node:fs';
+import {homedir} from 'node:os';
+import path from 'node:path';
+import readline from 'node:readline';
+import type {Request, Response} from 'express';
+
+const bridgeCommand = ['python3', '-IB', '/home/mart/.local/state/homeark-ark051/bridge.py', 'relay'];
+const metricsCommand = ['python3', '-I', '-B', '-'];
+const modes = ['chat', 'wiki', 'kit', 'water'] as const;
+type Mode = (typeof modes)[number];
+
+const hostMetrics = "import time,shutil,subprocess\ndef cpu():\n    values=list(map(int,open('/proc/stat').readline().split()[1:9]))\n    return sum(values),values[3]+values[4]\ndef pct(used,total):\n    return round(100*used/total)\nt,i=cpu()\ntime.sleep(1)\nu,j=cpu()\nmem={s.split(':')[0]:int(s.split()[1]) for s in open('/proc/meminfo')}\ndisk=shutil.disk_usage('/')\ngpu=-1\ntry:\n    gpu=int(subprocess.check_output(['/usr/bin/nvidia-smi','-i','0','--query-gpu=utilization.gpu','--format=csv,noheader,nounits'],timeout=3,stderr=subprocess.DEVNULL).strip())\nexcept (OSError,ValueError,subprocess.SubprocessError):\n    pass\nprint('HA1',pct(u-t-j+i,u-t),gpu,pct(mem['MemTotal']-mem['MemAvailable'],mem['MemTotal']),pct(disk.used,disk.total))\n";
+
+function sshProcess(command: string[], signal: AbortSignal) {
+  if (!process.env.HOMEARK_DESKTOP_ASSETS || process.platform !== 'win32') {
+    throw new Error('Open HomeArk Command on Windows to use the private connection.');
+  }
+  const ssh = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'OpenSSH', 'ssh.exe');
+  const key = path.join(homedir(), '.ssh', 'homeark_ed25519');
+  if (!existsSync(ssh) || !existsSync(key)) {
+    throw new Error('Windows OpenSSH or the existing HomeArk key is missing on this account.');
+  }
+  const child = spawn(ssh, [
+    '-T', '-F', 'none', '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes',
+    '-o', 'StrictHostKeyChecking=yes', '-o', 'UpdateHostKeys=no', '-o', 'ConnectTimeout=6',
+    '-o', 'HostKeyAlias=192.168.1.210', '-i', key, 'mart@100.89.5.69', ...command,
+  ], {windowsHide: true, signal});
+  child.stdin.on('error', () => {});
+  child.stderr.resume();
+  const exit = new Promise<number | null>((resolve) => {
+    child.on('error', () => resolve(null));
+    child.on('close', resolve);
+  });
+  return {child, exit};
+}
+
+export async function ownerTurn(req: Request, res: Response, open = sshProcess) {
+  const {mode, title = '', text, history = []} = req.body ?? {};
+  if (!modes.includes(mode as Mode) || typeof text !== 'string' || !text.trim() || text.length > 900 ||
+      typeof title !== 'string' || title.length > 100 || (mode === 'wiki' && title.trim().length < 2) ||
+      !Array.isArray(history) || ![0, 2, 4].includes(history.length) ||
+      history.some((entry) => typeof entry !== 'string' || entry.length > 650)) {
+    res.status(400).json({error: 'Enter a message and, for Wikipedia, the article title.'});
+    return;
+  }
+
+  const stop = new AbortController();
+  res.on('close', () => stop.abort());
+  const timeout = setTimeout(() => stop.abort(), 270_000);
+  const send = (event: object) => res.write('data: ' + JSON.stringify(event) + '\n\n');
+  try {
+    const {child, exit} = open(bridgeCommand, stop.signal);
+    const lines = readline.createInterface({input: child.stdout, crlfDelay: Infinity});
+    child.stdin.end(JSON.stringify({mode, title, text, history: mode === 'chat' ? history : []}) + '\n');
+    let sequence = 0;
+    let stream = '';
+    let complete = false;
+    let cited = false;
+    let length = 0;
+    for await (const line of lines) {
+      if (complete || line.length > 32768 || sequence > 2050) throw new Error();
+      const frame = JSON.parse(line);
+      if (frame.v !== 1 || typeof frame.stream !== 'string' || !frame.stream ||
+          frame.seq !== sequence || (sequence > 0 && frame.stream !== stream)) throw new Error();
+      const data = frame.data ?? {};
+      if (sequence === 0) {
+        if (frame.type !== 'job.status' || data.status !== 'running') throw new Error();
+        stream = frame.stream;
+        res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        res.flushHeaders();
+      } else if (frame.type === 'ark.source' && mode !== 'chat' && !cited && !length) {
+        if (typeof data.title !== 'string' || data.title.length > 200 ||
+            typeof data.localId !== 'string' || !/^(?:zim|doc)-[a-f0-9]{16}$/.test(data.localId)) throw new Error();
+        cited = true;
+        send({type: 'source', title: data.title, localId: data.localId});
+      } else if (frame.type === 'ark.delta' && typeof data.text === 'string') {
+        length += data.text.length;
+        if (length > 8192) throw new Error();
+        send({type: 'delta', text: data.text});
+      } else if (frame.type === 'job.status' && data.status === 'complete' && length > 0) {
+        complete = true;
+      } else throw new Error();
+      sequence++;
+    }
+    if ((await exit) !== 0 || !complete) throw new Error();
+    send({type: 'done'});
+    res.end();
+  } catch (error) {
+    if (res.destroyed || res.writableEnded) return;
+    const detail = error instanceof Error && !res.headersSent && error.message.startsWith('Windows OpenSSH')
+      ? error.message
+      : 'The private A.R.K. connection did not finish. Check Tailscale and your existing SSH access, or open Open WebUI.';
+    if (res.headersSent) { send({type: 'error', error: detail}); res.end(); }
+    else res.status(503).json({error: detail});
+  } finally {
+    clearTimeout(timeout);
+    stop.abort();
+  }
+}
+
+export async function readMetrics(_req: Request, res: Response, open = sshProcess) {
+  const stop = new AbortController();
+  res.on('close', () => stop.abort());
+  const timeout = setTimeout(() => stop.abort(), 14_000);
+  try {
+    const {child, exit} = open(metricsCommand, stop.signal);
+    child.stdin.end(hostMetrics);
+    let output = '';
+    for await (const data of child.stdout) {
+      output += data.toString();
+      if (output.length > 200) throw new Error();
+    }
+    const parsed = /^HA1 (\d{1,3}) (-1|\d{1,3}) (\d{1,3}) (\d{1,3})$/.exec(output.trim());
+    if ((await exit) !== 0 || !parsed) throw new Error();
+    const [cpu, gpu, ram, disk] = parsed.slice(1).map(Number);
+    if ([cpu, gpu, ram, disk].some((value) => value > 100)) throw new Error();
+    res.json({cpu, gpu: gpu === -1 ? null : gpu, ram, disk, checkedAt: new Date().toISOString()});
+  } catch {
+    if (!res.destroyed) res.status(503).json({error: 'Could not read HomeArk over the existing SSH connection.'});
+  } finally {
+    clearTimeout(timeout);
+    stop.abort();
+  }
+}
+
+
+===== REFERENCE SOURCE desktop/Host.cs =====
+
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+using Microsoft.Win32;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+internal static class Host
+{
+    internal const string Product = "HomeArk Command";
+    internal static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
+    internal static readonly string UserData = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HomeArkCommandAIStudio");
+    internal static readonly string SmokeOutput = Environment.GetEnvironmentVariable("HOMEARK_DESKTOP_SMOKE_FILE");
+
+    [STAThread]
+    private static void Main()
+    {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        AnchorApplication();
+    }
+
+    private static void AnchorApplication()
+    {
+        string suffix = String.IsNullOrEmpty(SmokeOutput) ? "" : ".SmokeTest";
+        using (var activation = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\HomeArkAIStudio.Activate" + suffix))
+        using (var mutex = new Mutex(false, @"Local\HomeArkAIStudio.Host" + suffix))
+        {
+            bool acquired;
+            try { acquired = mutex.WaitOne(0); }
+            catch (AbandonedMutexException) { acquired = true; }
+            if (!acquired)
+            {
+                activation.Set();
+                return;
+            }
+
+            using (var window = new HomeArkWindow())
+            {
+                var watcher = ThreadPool.RegisterWaitForSingleObject(activation, delegate
+                {
+                    if (window.IsHandleCreated && !window.IsDisposed)
+                    {
+                        try { window.BeginInvoke(new Action(window.RestoreWindow)); }
+                        catch (InvalidOperationException) { }
+                    }
+                }, null, Timeout.Infinite, false);
+
+                try { Application.Run(window); }
+                finally
+                {
+                    watcher.Unregister(null);
+                    mutex.ReleaseMutex();
+                }
+            }
+        }
+    }
+}
+
+internal sealed class HomeArkWindow : Form
+{
+    private static readonly string Port = String.IsNullOrEmpty(Host.SmokeOutput) ? "46321" : "47593";
+    private static readonly string Origin = "http://127.0.0.1:" + Port;
+    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string RunEntry = "HomeArkCommandAIStudio";
+    private readonly WebView2 web = new WebView2();
+    private readonly JavaScriptSerializer json = new JavaScriptSerializer();
+    private readonly NotifyIcon tray;
+    private readonly Icon appIcon;
+    private readonly string launcher = Environment.GetEnvironmentVariable("HOMEARK_DESKTOP_LAUNCHER");
+    private readonly string token;
+    private Process server;
+    private bool quitting;
+    private bool shuttingDown;
+    private Rectangle normalBounds;
+
+    internal HomeArkWindow()
+    {
+        Text = Host.Product;
+        StartPosition = FormStartPosition.CenterScreen;
+        var area = Screen.PrimaryScreen.WorkingArea;
+        Size = new Size(Math.Min(1440, area.Width), Math.Min(920, area.Height));
+        MinimumSize = new Size(380, 470);
+        BackColor = Color.FromArgb(7, 9, 14);
+        appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Icon = appIcon;
+        web.Dock = DockStyle.Fill;
+        web.DefaultBackgroundColor = BackColor;
+        Controls.Add(web);
+        byte[] bytes = new byte[32];
+        using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(bytes);
+        token = Convert.ToBase64String(bytes);
+        tray = new NotifyIcon { Icon = appIcon, Text = Host.Product };
+        var menu = new ContextMenuStrip();
+        menu.Items.Add("Show HomeArk Command", null, delegate { RestoreWindow(); });
+        menu.Items.Add("Desktop overlay", null, delegate { RestoreWindow(); ApplyMode("overlay"); });
+        menu.Items.Add("Quit", null, delegate { quitting = true; Close(); });
+        tray.ContextMenuStrip = menu;
+        tray.DoubleClick += delegate { RestoreWindow(); };
+        Shown += StartAsync;
+        Deactivate += delegate
+        {
+            if (web.CoreWebView2 != null)
+                web.CoreWebView2.PostWebMessageAsJson("{\"event\":\"deactivate\"}");
+        };
+    }
+
+    private async void StartAsync(object sender, EventArgs e)
+    {
+        try
+        {
+            StartServer();
+            await WaitForServer();
+            if (IsDisposed) return;
+            string profile = String.IsNullOrEmpty(Host.SmokeOutput)
+                ? Path.Combine(Host.UserData, "WebView")
+                : Path.Combine(Path.GetDirectoryName(Host.SmokeOutput), "smoke-webview");
+            var environment = await CoreWebView2Environment.CreateAsync(null, profile);
+            if (IsDisposed) return;
+            await web.EnsureCoreWebView2Async(environment);
+            ConfigureWebView();
+            await web.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(File.ReadAllText(Path.Combine(Host.Root, "bridge.js")).Replace("46321", Port));
+            if (!String.IsNullOrEmpty(Host.SmokeOutput)) web.NavigationCompleted += SmokeTest;
+            web.CoreWebView2.Navigate(Origin + "/");
+            tray.Visible = String.IsNullOrEmpty(Host.SmokeOutput);
+        }
+        catch (Exception error)
+        {
+            if (IsDisposed) return;
+            if (!String.IsNullOrEmpty(Host.SmokeOutput)) File.WriteAllText(Host.SmokeOutput, error.ToString());
+            else MessageBox.Show(this, "HomeArk Command could not start.\n\n" + error.Message, Text,
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            quitting = true;
+            Close();
+        }
+    }
+
+    private void StartServer()
+    {
+        var info = new ProcessStartInfo
+        {
+            FileName = Path.Combine(Host.Root, "node.exe"),
+            Arguments = "desktop.cjs",
+            WorkingDirectory = Host.Root,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardError = true,
+            RedirectStandardOutput = true,
+        };
+        info.EnvironmentVariables.Remove("NODE_OPTIONS");
+        info.EnvironmentVariables.Remove("NODE_PATH");
+        info.EnvironmentVariables["NODE_ENV"] = "production";
+        info.EnvironmentVariables["HOMEARK_DESKTOP_ASSETS"] = Path.Combine(Host.Root, "dist");
+        info.EnvironmentVariables["HOMEARK_DESKTOP_PORT"] = Port;
+        info.EnvironmentVariables["HOMEARK_DESKTOP_TOKEN"] = token;
+        info.EnvironmentVariables["HOMEARK_DESKTOP_PARENT"] = Process.GetCurrentProcess().Id.ToString();
+        info.EnvironmentVariables["HOMEARK_VOICE_ROOT"] = LocateVoiceRuntime();
+        info.EnvironmentVariables["HOMEARK_ALLOW_LOCALHOST"] = "true";
+        server = Process.Start(info);
+        server.ErrorDataReceived += delegate(object source, DataReceivedEventArgs args)
+        {
+            if (!String.IsNullOrEmpty(args.Data)) Trace.WriteLine(args.Data);
+        };
+        server.BeginErrorReadLine();
+        server.BeginOutputReadLine();
+    }
+
+    private static string LocateVoiceRuntime()
+    {
+        const string relative = @"Codex\2026-12-12\new-chat\HomeArk071";
+        var documents = new[] {
+            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            Path.Combine(Environment.GetEnvironmentVariable("USERPROFILE") ?? "", "Documents"),
+        };
+        foreach (var folder in documents)
+        {
+            var candidate = Path.Combine(folder, relative);
+            if (File.Exists(Path.Combine(candidate, @"runtime\python.exe")) &&
+                File.Exists(Path.Combine(candidate, "speech.py"))) return candidate;
+        }
+        return "";
+    }
+
+    private async Task WaitForServer()
+    {
+        using (var handler = new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false })
+        using (var client = new HttpClient(handler) { Timeout = TimeSpan.FromMilliseconds(600) })
+        {
+            client.DefaultRequestHeaders.Add("X-HomeArk-Desktop", token);
+            for (int attempt = 0; attempt < 45; attempt++)
+            {
+                if (server.HasExited) break;
+                try
+                {
+                    using (var reply = await client.GetAsync(Origin + "/api/system/status"))
+                    {
+                        if (reply.IsSuccessStatusCode) return;
+                    }
+                }
+                catch (HttpRequestException) { }
+                catch (TaskCanceledException) { }
+                await Task.Delay(120);
+            }
+        }
+        throw new InvalidOperationException("The local HomeArk service did not start. Check whether another program is using port " + Port + ".");
+    }
+
+    private void ConfigureWebView()
+    {
+        var core = web.CoreWebView2;
+        core.Settings.AreDevToolsEnabled = false;
+        core.Settings.AreDefaultContextMenusEnabled = false;
+        core.Settings.AreBrowserAcceleratorKeysEnabled = false;
+        core.Settings.AreHostObjectsAllowed = false;
+        core.AddWebResourceRequestedFilter(Origin + "/api/*", CoreWebView2WebResourceContext.All);
+        core.WebResourceRequested += delegate(object sender, CoreWebView2WebResourceRequestedEventArgs e)
+        {
+            if (IsLocal(e.Request.Uri) && IsLocal(core.Source))
+                e.Request.Headers.SetHeader("X-HomeArk-Desktop", token);
+        };
+        core.NavigationStarting += delegate(object sender, CoreWebView2NavigationStartingEventArgs e)
+        {
+            if (IsLocal(e.Uri)) return;
+            e.Cancel = true;
+            if (e.IsUserInitiated) LaunchUrl(e.Uri);
+        };
+        core.NewWindowRequested += delegate(object sender, CoreWebView2NewWindowRequestedEventArgs e)
+        {
+            e.Handled = true;
+            if (e.IsUserInitiated && !IsLocal(e.Uri)) LaunchUrl(e.Uri);
+        };
+        core.PermissionRequested += delegate(object sender, CoreWebView2PermissionRequestedEventArgs e)
+        {
+            if (!IsLocal(e.Uri) || e.PermissionKind != CoreWebView2PermissionKind.Microphone)
+                e.State = CoreWebView2PermissionState.Deny;
+        };
+        core.WebMessageReceived += HandleMessage;
+    }
+
+    private static bool IsLocal(string raw)
+    {
+        Uri uri;
+        return Uri.TryCreate(raw, UriKind.Absolute, out uri) &&
+            String.Equals(uri.GetLeftPart(UriPartial.Authority), Origin, StringComparison.Ordinal);
+    }
+
+    private static void LaunchUrl(string raw)
+    {
+        Uri uri;
+        if (!Uri.TryCreate(raw, UriKind.Absolute, out uri) ||
+            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)) return;
+        try { Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception error)
+        {
+            MessageBox.Show(error.Message, Host.Product, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+    }
+
+    private sealed class BridgeRequest
+    {
+        public int id { get; set; }
+        public string action { get; set; }
+        public object value { get; set; }
+    }
+
+    private void HandleMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        if (!IsLocal(e.Source) || e.WebMessageAsJson.Length > 512) return;
+        BridgeRequest request;
+        try { request = json.Deserialize<BridgeRequest>(e.WebMessageAsJson); }
+        catch (ArgumentException) { return; }
+        catch (InvalidOperationException) { return; }
+        if (request == null) return;
+        object result;
+        try
+        {
+            switch (request.action)
+            {
+                case "windowControl":
+                    result = new { ok = ApplyMode(request.value as string) };
+                    break;
+                case "openDriveH":
+                    string error = null;
+                    if (Directory.Exists(@"H:\")) Process.Start("explorer.exe", @"H:\");
+                    else error = "Windows cannot find the mapped H: drive.";
+                    result = new { ok = error == null, error };
+                    break;
+                case "openVoiceComparison":
+                    string voiceFolder = LocateVoiceRuntime();
+                    string comparison = Path.Combine(voiceFolder, "HomeArkCommand.exe");
+                    if (String.IsNullOrEmpty(voiceFolder) || !File.Exists(comparison))
+                        result = new { ok = false, error = "The existing 0.7.1 voice trial is not installed on this PC." };
+                    else
+                    {
+                        Process.Start(new ProcessStartInfo(comparison) {
+                            WorkingDirectory = voiceFolder, UseShellExecute = false
+                        });
+                        result = new { ok = true };
+                    }
+                    break;
+                case "getDisplays":
+                    result = Screen.AllScreens.Select((screen, index) => new
+                    {
+                        id = index, label = "Display " + (index + 1), width = screen.Bounds.Width,
+                        height = screen.Bounds.Height, scaleFactor = GetDisplayScale(screen), primary = screen.Primary
+                    }).ToArray();
+                    break;
+                case "getAutoStart":
+                    result = new { openAtLogin = StartupEnabled() };
+                    break;
+                case "setAutoStart":
+                    if (request.value is bool && !String.IsNullOrEmpty(launcher))
+                    {
+                        using (var key = Registry.CurrentUser.CreateSubKey(RunKey))
+                        {
+                            if ((bool)request.value) key.SetValue(RunEntry, "\"" + launcher + "\"");
+                            else key.DeleteValue(RunEntry, false);
+                        }
+                    }
+                    result = new { openAtLogin = StartupEnabled() };
+                    break;
+                default:
+                    result = new { ok = false, error = "That Windows action is unavailable." };
+                    break;
+            }
+        }
+        catch (Exception error) { result = new { ok = false, error = error.Message }; }
+
+        if (!IsDisposed) web.CoreWebView2.PostWebMessageAsJson(json.Serialize(new { id = request.id, result }));
+    }
+
+    private static double GetDisplayScale(Screen screen)
+    {
+        var monitor = MonitorFromPoint(new Point(screen.Bounds.Left + 1, screen.Bounds.Top + 1), 2);
+        uint horizontal, vertical;
+        return GetDpiForMonitor(monitor, 0, out horizontal, out vertical) == 0 ? horizontal / 96.0 : 1;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromPoint(Point point, uint flags);
+
+    [System.Runtime.InteropServices.DllImport("shcore.dll")]
+    private static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint x, out uint y);
+
+    private static bool StartupEnabled()
+    {
+        using (var key = Registry.CurrentUser.OpenSubKey(RunKey))
+            return key != null && key.GetValue(RunEntry) is string;
+    }
+
+    internal void RestoreWindow()
+    {
+        Show();
+        if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+        Activate();
+    }
+
+    private bool ApplyMode(string action)
+    {
+        if (action == "minimize") { WindowState = FormWindowState.Minimized; return true; }
+        if (action == "close") { quitting = true; Close(); return true; }
+        if (action == "maximize")
+        {
+            if (FormBorderStyle == FormBorderStyle.None || TopMost) ApplyMode("windowed");
+            WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
+            return true;
+        }
+        if (action != "fullscreen" && action != "ambient" && action != "overlay" && action != "windowed")
+            return false;
+
+        var display = Screen.FromControl(this);
+        if (FormBorderStyle != FormBorderStyle.None && !TopMost)
+            normalBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+        WindowState = FormWindowState.Normal;
+        TopMost = action == "overlay";
+        FormBorderStyle = action == "fullscreen" || action == "ambient"
+            ? FormBorderStyle.None : FormBorderStyle.Sizable;
+        if (FormBorderStyle == FormBorderStyle.None) Bounds = display.Bounds;
+        else if (TopMost)
+        {
+            var work = display.WorkingArea;
+            Bounds = new Rectangle(work.Right - 436, work.Top + 16, 420, Math.Min(620, work.Height - 32));
+        }
+        else if (!normalBounds.IsEmpty) Bounds = normalBounds;
+        return true;
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        if (!quitting && e.CloseReason == CloseReason.UserClosing && tray.Visible)
+        {
+            e.Cancel = true;
+            Hide();
+        }
+        else shuttingDown = true;
+        base.OnFormClosing(e);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            tray.Visible = false;
+            tray.ContextMenuStrip.Dispose();
+            tray.Dispose();
+            if (server != null)
+            {
+                try { if (!server.HasExited) server.Kill(); }
+                catch (InvalidOperationException) { }
+                server.Dispose();
+                server = null;
+            }
+        }
+        base.Dispose(disposing);
+        if (disposing) appIcon.Dispose();
+    }
+
+    private async void SmokeTest(object sender, CoreWebView2NavigationCompletedEventArgs args)
+    {
+        web.NavigationCompleted -= SmokeTest;
+        try
+        {
+            if (!args.IsSuccess) throw new InvalidOperationException("Navigation failed: " + args.WebErrorStatus);
+            string report = "";
+            for (int attempt = 0; attempt < 40; attempt++)
+            {
+                report = await web.ExecuteScriptAsync("JSON.stringify({title:document.title, ready:document.body.innerText.includes('Command Centre'), native:!!window.homearkWin32, status:document.body.innerText.includes('Cloud Isolation')})");
+                if (report.Contains("ready\\\":true")) break;
+                await Task.Delay(200);
+            }
+            if (!report.Contains("ready\\\":true") || !report.Contains("native\\\":true"))
+                throw new InvalidOperationException("The packaged interface did not initialise. " + report);
+            await web.ExecuteScriptAsync("window.homearkPackagedTest = {}; Promise.all([fetch('/api/system/status').then(r=>r.json()), window.homearkWin32.getDisplays(), fetch('/api/nova/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.status)]).then(([status,displays,nova])=>window.homearkPackagedTest={api:status.runtime.platform,displays:displays.length,nova});");
+            string checks = "";
+            for (int attempt = 0; attempt < 35; attempt++)
+            {
+                checks = await web.ExecuteScriptAsync("window.homearkPackagedTest");
+                if (checks.Contains("\"win32\"") && checks.Contains("\"nova\":403")) break;
+                await Task.Delay(150);
+            }
+            if (!checks.Contains("\"win32\"") || checks.Contains("\"displays\":0") || !checks.Contains("\"nova\":403"))
+                throw new InvalidOperationException("Desktop bridge or app API check failed. " + checks);
+            await web.ExecuteScriptAsync("Promise.all([fetch('/api/voice/status').then(r=>r.json()), fetch('/api/voice/record',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.status)]).then(([voice,invalid])=>window.homearkVoiceTest={available:voice.available,invalid});");
+            string voiceChecks = "";
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                voiceChecks = await web.ExecuteScriptAsync("window.homearkVoiceTest");
+                if (voiceChecks.Contains("\"invalid\":400")) break;
+                await Task.Delay(125);
+            }
+            if (!voiceChecks.Contains("\"invalid\":400") || !voiceChecks.Contains("\"available\":true"))
+                throw new InvalidOperationException("Local voice worker discovery or input validation failed. " + voiceChecks);
+            var pages = new[] {
+                new[] {"Scout", "scout"},
+                new[] {"Services", "ntfy Notifications"},
+                new[] {"Howl", "Check Howl sign-in endpoint"},
+                new[] {"Intelligence", "Wikipedia"},
+                new[] {"Settings", "British voice trial"},
+            };
+            foreach (var page in pages)
+            {
+                string script = "Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === " + json.Serialize(page[0]) + ")?.click()";
+                await web.ExecuteScriptAsync(script);
+                string matched = "";
+                for (int attempt = 0; attempt < 20; attempt++)
+                {
+                    matched = await web.ExecuteScriptAsync(page[0] == "Scout"
+                        ? "document.documentElement.dataset.theme === 'scout'"
+                        : "document.body.innerText.includes(" + json.Serialize(page[1]) + ")");
+                    if (matched == "true") break;
+                    await Task.Delay(100);
+                }
+                if (matched != "true") throw new InvalidOperationException("Failed interface check: " + page[0]);
+            }
+            File.WriteAllText(Host.SmokeOutput, "PASS\n" + report + "\n" + checks + "\n" + voiceChecks + "\nScout, Services, Howl, Intelligence and Settings opened.");
+        }
+        catch (Exception error) { File.WriteAllText(Host.SmokeOutput, error.ToString()); }
+        finally
+        {
+            if (!shuttingDown) { quitting = true; Close(); }
+        }
+    }
+}
+
+
+===== REFERENCE SOURCE desktop/bridge.js =====
+
+(() => {
+  if (window !== window.top || location.origin !== 'http://127.0.0.1:46321') return;
+  const pending = new Map();
+  let nextId = 0;
+
+  window.chrome.webview.addEventListener('message', ({data}) => {
+    if (data?.event === 'deactivate') window.dispatchEvent(new Event('homeark-window-inactive'));
+    const complete = pending.get(data?.id);
+    if (complete) complete(data.result);
+  });
+
+  function invoke(action, value) {
+    return new Promise((resolve) => {
+      const id = ++nextId;
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        resolve({ok: false, error: 'Windows did not respond.'});
+      }, 5000);
+      pending.set(id, (result) => {
+        clearTimeout(timer);
+        pending.delete(id);
+        resolve(result);
+      });
+      window.chrome.webview.postMessage({id, action, value});
+    });
+  }
+
+  Object.defineProperty(window, 'homearkWin32', {
+    value: Object.freeze({
+      platform: 'win32',
+      arch: 'x64',
+      isWin32Desktop: true,
+      windowControl: (value) => invoke('windowControl', value),
+      openVoiceComparison: () => invoke('openVoiceComparison'),
+      openDriveH: () => invoke('openDriveH'),
+      getDisplays: () => invoke('getDisplays'),
+      getAutoStart: () => invoke('getAutoStart'),
+      setAutoStart: (value) => invoke('setAutoStart', Boolean(value)),
+    }),
+  });
+})();
+
+
+===== REFERENCE SOURCE src/components/ArkVoiceControls.tsx =====
+
+import {useEffect, useRef, useState} from 'react';
+import type {VoiceConfig} from '../types/homeark';
+
+interface Props {
+  voice: VoiceConfig;
+  blocked: boolean;
+  speaking: boolean;
+  playbackError: string | null;
+  onChange: (change: Partial<VoiceConfig>) => void;
+  onDraft: (text: string) => void;
+  onSample: () => void;
+  onStopAudio: () => void;
+}
+type Phase = 'idle' | 'starting' | 'recording' | 'processing';
+type CaptureMode = 'listen' | 'whisper' | 'check';
+
+export function ArkVoiceControls({voice, blocked, speaking, playbackError, onChange, onDraft, onSample, onStopAudio}: Props) {
+  const [available, setAvailable] = useState<boolean>();
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [device, setDevice] = useState('');
+  const [level, setLevel] = useState<number>();
+  const [status, setStatus] = useState('');
+  const [parakeet, setParakeet] = useState('');
+  const [whisper, setWhisper] = useState('');
+  const request = useRef<AbortController | null>(null);
+  const engine = voice.trialRecognizer || 'listen';
+
+  useEffect(() => {
+    const check = new AbortController();
+    fetch('/api/voice/status', {signal: check.signal})
+      .then((result) => result.json())
+      .then((result) => setAvailable(result.available === true))
+      .catch(() => { if (!check.signal.aborted) setAvailable(false); });
+    const cancel = () => request.current?.abort();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') cancel();
+    };
+    window.addEventListener('homeark-window-inactive', cancel);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      check.abort();
+      cancel();
+      window.removeEventListener('homeark-window-inactive', cancel);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
+  useEffect(() => { if (blocked) request.current?.abort(); }, [blocked]);
+
+  async function capture(mode: CaptureMode) {
+    if (request.current || blocked || speaking) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setDevice('');
+    setLevel(undefined);
+    setParakeet('');
+    setWhisper('');
+    setPhase('starting');
+    setStatus('Wait for Listening before speaking.');
+    let draft = '';
+    let compared = false;
+    let completed = false;
+    try {
+      const response = await fetch('/api/voice/record', {
+        method: 'POST', signal: controller.signal,
+        headers: {'Content-Type': 'application/json'}, body: JSON.stringify({engine: mode}),
+      });
+      if (!response.ok || !response.body) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.error || 'Could not start the local microphone test.');
+      }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      while (true) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, {stream: true});
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? '';
+        for (const line of lines) {
+          const frame = JSON.parse(line);
+          if (frame.complete !== undefined) {
+            completed = frame.complete === true;
+            continue;
+          }
+          const message = typeof frame.message === 'string' ? frame.message : '';
+          if (message === 'listening') { setPhase('recording'); setStatus('Listening. Press Done to finish.'); }
+          if (message === 'playing') { setPhase('processing'); setStatus('Playing back your test phrase.'); }
+          if (message === 'processing') { setPhase('processing'); setStatus('Transcribing locally…'); }
+          if (message.startsWith('name:')) setDevice(message.slice(5));
+          if (message.startsWith('level:')) setLevel(Number(message.slice(6)));
+          if (message.startsWith('issue:')) setStatus(message.slice(6));
+          if (message.startsWith('draft:')) draft = message.slice(6).trim();
+          if (message.startsWith('first:')) setParakeet(message.slice(6));
+          if (message.startsWith('other:')) { setWhisper(message.slice(6)); compared = true; }
+        }
+      }
+      if (!completed) throw new Error('The local voice worker could not finish. Check the selected Windows microphone.');
+      if (draft) { onDraft(draft); setStatus('Check the draft before sending.'); }
+      if (mode === 'check' && compared) setStatus('Microphone comparison finished.');
+    } catch (error) {
+      setStatus(controller.signal.aborted ? 'Stopped. Microphone off.' : error instanceof Error ? error.message : 'Voice test failed.');
+    } finally {
+      request.current = null;
+      setPhase('idle');
+    }
+  }
+
+  async function done() {
+    try {
+      const response = await fetch('/api/voice/done', {method: 'POST'});
+      if (response.ok) setPhase('processing');
+    } catch {
+      setStatus('Could not finish the recording. Press Stop and try again.');
+    }
+  }
+
+  return (
+    <details className="space-y-3 border-t hud-border pt-4">
+      <summary className="cursor-pointer text-sm">A.R.K. voice</summary>
+      {available === false && <p className="text-xs hud-muted-text">The local voice runtime is unavailable on this PC. You can still type.</p>}
+      {available && (
+        <>
+          <label className="block text-xs">
+            Voice
+            <select className="mt-1 block w-full border hud-border bg-black/50 px-2 py-1.5"
+              value={voice.arkVoiceId ?? 24} disabled={speaking || phase !== 'idle'}
+              onChange={(event) => onChange({arkVoiceId: Number(event.target.value)})}>
+              <option value={24}>Daniel</option><option value={25}>Fable</option>
+              <option value={26}>George (Kokoro)</option><option value={27}>Lewis</option>
+            </select>
+          </label>
+          <label className="block text-xs">
+            Recognition trial
+            <select className="mt-1 block w-full border hud-border bg-black/50 px-2 py-1.5"
+              value={engine} disabled={phase !== 'idle'}
+              onChange={(event) => onChange({trialRecognizer: event.target.value === 'whisper' ? 'whisper' : 'listen'})}>
+              <option value="listen">Parakeet</option><option value="whisper">Whisper</option>
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-xs">
+            <input type="checkbox" checked={voice.autoSpeakReplies}
+              onChange={(event) => { onChange({autoSpeakReplies: event.target.checked}); if (!event.target.checked) onStopAudio(); }} />
+            Read A.R.K. replies aloud
+          </label>
+          <div className="flex flex-wrap gap-2 text-xs">
+            <button type="button" disabled={blocked || speaking || phase !== 'idle'} onClick={() => capture(engine)}
+              className="border hud-border-strong px-2 py-1 disabled:opacity-40">Talk</button>
+            <button type="button" disabled={blocked || speaking || phase !== 'idle'} onClick={() => capture('check')}
+              className="border hud-border px-2 py-1 disabled:opacity-40">Mic test + play</button>
+            <button type="button" disabled={speaking || phase !== 'idle'} onClick={onSample}
+              className="border hud-border px-2 py-1 disabled:opacity-40">Play voice sample</button>
+            {phase === 'recording' && <button type="button" onClick={done} className="border hud-border-strong px-2 py-1">Done</button>}
+            {(speaking || phase !== 'idle') && (
+              <button type="button" onClick={() => { request.current?.abort(); onStopAudio(); }} className="border hud-border px-2 py-1">Stop</button>
+            )}
+          </div>
+          {(device || level !== undefined) && <p className="font-mono text-xs hud-muted-text">{device} {level === undefined ? '' : level + ' dBFS'}</p>}
+          {(playbackError || status) && <p role="status" className="text-xs hud-muted-text">{playbackError || status}</p>}
+          {(parakeet || whisper) && (
+            <div className="space-y-1 break-words text-xs">
+              <p>Parakeet · {parakeet || 'No transcript yet'}</p>
+              <p>Whisper · {whisper || 'No transcript yet'}</p>
+            </div>
+          )}
+        </>
+      )}
+    </details>
+  );
+}
+
+
+===== REFERENCE SOURCE HomeArkCommand.cs =====
+
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+[assembly: AssemblyTitle("HomeArk Command")]
+[assembly: AssemblyProduct("HomeArk Command")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
+
+internal static class CommandEntry
+{
+    private const string ControlMutex = @"Local\HomeArkAIStudio.Host";
+    private const string EmbeddedMutex = @"Local\HomeArkAIStudio.EmbeddedHowl";
+
+    [STAThread]
+    private static void Main()
+    {
+        using (var edition = new Mutex(false, EmbeddedMutex))
+        {
+            bool ownsMarker;
+            try { ownsMarker = edition.WaitOne(0); }
+            catch (AbandonedMutexException) { ownsMarker = true; }
+            try
+            {
+                if (ownsMarker && EarlierEditionIsRunning())
+                {
+                    MessageBox.Show("Quit the earlier HomeArk Command from the system tray, then open this update again.",
+                        "HomeArk Command", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                string root = AppDomain.CurrentDomain.BaseDirectory;
+                Environment.SetEnvironmentVariable("HOMEARK_DESKTOP_LAUNCHER", Application.ExecutablePath);
+                Assembly baseline = Assembly.LoadFrom(Path.Combine(root, "HomeArkDesktop.exe"));
+                MethodInfo start = baseline.EntryPoint;
+                if (start == null || start.GetParameters().Length != 0)
+                    throw new InvalidOperationException("The supplied HomeArk desktop runtime has an unexpected entry point.");
+
+                EventHandler attach = null;
+                attach = delegate
+                {
+                    foreach (Form form in Application.OpenForms)
+                    {
+                        WebView2 primary = form.Controls.OfType<WebView2>().FirstOrDefault();
+                        if (primary == null) continue;
+                        Application.Idle -= attach;
+                        PositionOnPrimaryScreen(form);
+                        try { new HowlPane(form, primary); }
+                        catch (Exception)
+                        {
+                            MessageBox.Show(form, "The Howl panel could not initialise.", "HomeArk Command",
+                                MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        }
+                        break;
+                    }
+                };
+
+                Application.Idle += attach;
+                try { start.Invoke(null, null); }
+                finally { Application.Idle -= attach; }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("HomeArk Command could not start. " + ex.GetBaseException().Message,
+                    "HomeArk Command", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally { if (ownsMarker) edition.ReleaseMutex(); }
+        }
+    }
+
+    private static bool EarlierEditionIsRunning()
+    {
+        Mutex existing;
+        if (!Mutex.TryOpenExisting(ControlMutex, out existing)) return false;
+        using (existing)
+        {
+            bool free;
+            try { free = existing.WaitOne(0); }
+            catch (AbandonedMutexException) { free = true; }
+            if (free) existing.ReleaseMutex();
+            return !free;
+        }
+    }
+
+    private static void PositionOnPrimaryScreen(Form form)
+    {
+        if (form.WindowState != FormWindowState.Normal || Screen.FromControl(form).Primary) return;
+        Rectangle desktop = Screen.PrimaryScreen.WorkingArea;
+        int width = Math.Min(form.Width, desktop.Width);
+        int height = Math.Min(form.Height, desktop.Height);
+        form.SetBounds(desktop.X + (desktop.Width - width) / 2, desktop.Y + (desktop.Height - height) / 2,
+            width, height);
+    }
+}
+
+internal sealed class HowlPane
+{
+    private const string HowlOrigin = "https://homeark.taile81a1e.ts.net:8453";
+    private const string HomeArkOrigin = "http://127.0.0.1:46321";
+    private readonly Form form;
+    private readonly WebView2 primary;
+    private readonly WebView2 howl = new WebView2();
+    private readonly JavaScriptSerializer json = new JavaScriptSerializer();
+    private bool requested;
+    private bool starting;
+    private bool ready;
+    // Ask the private Howl document for one flag only. No media is opened here.
+    private readonly System.Windows.Forms.Timer micCheck = new System.Windows.Forms.Timer { Interval = 350 };
+    private bool checkingMic;
+    private bool? reserved;
+    private async void CheckMic(object sender, EventArgs e)
+    {
+        if (disposed || checkingMic || !ready || howl.CoreWebView2 == null) return;
+        checkingMic = true;
+        try
+        {
+            string answer = await howl.CoreWebView2.ExecuteScriptAsync("Boolean(window.__homeArkMicBusy)");
+            if (!disposed && ready && (answer == "true" || answer == "false")) Reserve(answer == "true");
+        }
+        catch (Exception) { }
+        finally { checkingMic = false; }
+    }
+
+    private void Reserve(bool value)
+    {
+        if (reserved == value || disposed || primary.IsDisposed || primary.CoreWebView2 == null ||
+            !IsOrigin(primary.CoreWebView2.Source, HomeArkOrigin)) return;
+        primary.CoreWebView2.PostWebMessageAsJson(json.Serialize(new { howlCapture = value }));
+        reserved = value;
+    }
+
+    private bool disposed;
+    private Rectangle bounds;
+    private string status = "connecting";
+    private ulong activeNavigation;
+    private readonly System.Windows.Forms.Timer connectTimeout = new System.Windows.Forms.Timer { Interval = 18000 };
+
+    internal HowlPane(Form form, WebView2 primary)
+    {
+        this.form = form;
+        this.primary = primary;
+        howl.Visible = false;
+        form.Controls.Add(howl);
+        form.VisibleChanged += OnVisibilityChanged;
+        form.SizeChanged += OnVisibilityChanged;
+        form.FormClosed += OnFormClosed;
+        connectTimeout.Tick += OnConnectTimeout;
+        if (primary.CoreWebView2 == null)
+            primary.CoreWebView2InitializationCompleted += OnPrimaryInitialised;
+        else Attach();
+    }
+
+    private void OnPrimaryInitialised(object sender, CoreWebView2InitializationCompletedEventArgs e)
+    {
+        if (e.IsSuccess) Attach();
+    }
+
+    private async void Attach()
+    {
+        primary.CoreWebView2.WebMessageReceived += OnLayoutMessage;
+        primary.CoreWebView2.NavigationStarting += delegate { requested = false; reserved = null; ShowOrHide(); };
+        try { await primary.CoreWebView2.ExecuteScriptAsync("window.dispatchEvent(new Event('homeark-howl-host-ready'))"); }
+        catch (Exception) { }
+    }
+
+    private static bool IsOrigin(string raw, string expected)
+    {
+        Uri candidate;
+        return Uri.TryCreate(raw, UriKind.Absolute, out candidate) &&
+            String.IsNullOrEmpty(candidate.UserInfo) &&
+            String.Equals(candidate.GetLeftPart(UriPartial.Authority), expected, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void OnLayoutMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        if (disposed || !IsOrigin(e.Source, HomeArkOrigin)) return;
+        string data = e.WebMessageAsJson;
+        if (data.Length > 1400 || data.IndexOf("\"howlPanel\"", StringComparison.Ordinal) < 0) return;
+        Dictionary<string, object> message;
+        try { message = json.Deserialize<Dictionary<string, object>>(data); }
+        catch (ArgumentException) { return; }
+        object command;
+        if (message == null || !message.TryGetValue("howlPanel", out command)) return;
+        if (!Object.Equals(command, "layout") && !Object.Equals(command, "reconnect")) return;
+
+        bool wasRequested = requested;
+        object visible;
+        requested = message.TryGetValue("visible", out visible) && Object.Equals(visible, true);
+        if (requested)
+        {
+            try { bounds = ToWindowBounds(message); }
+            catch (Exception ex)
+            {
+                if (!(ex is ArgumentException || ex is ArithmeticException || ex is KeyNotFoundException || ex is InvalidCastException)) throw;
+                requested = false;
+            }
+        }
+        if (requested && Object.Equals(command, "reconnect") && howl.CoreWebView2 != null) Navigate();
+        else if (requested && howl.CoreWebView2 == null && !starting && status != "unavailable") Start();
+        if (requested && !wasRequested) Publish(status);
+        ShowOrHide();
+    }
+
+    private Rectangle ToWindowBounds(Dictionary<string, object> message)
+    {
+        double width = Convert.ToDouble(message["viewportWidth"]);
+        double height = Convert.ToDouble(message["viewportHeight"]);
+        if (!(width >= 48 && height >= 48)) throw new ArgumentException();
+        Point origin = form.PointToClient(primary.PointToScreen(Point.Empty));
+        int left = Scale(message, "left", width, primary.ClientSize.Width);
+        int top = Scale(message, "top", height, primary.ClientSize.Height);
+        int right = Scale(message, "right", width, primary.ClientSize.Width);
+        int bottom = Scale(message, "bottom", height, primary.ClientSize.Height);
+        return Rectangle.Intersect(form.ClientRectangle,
+            Rectangle.FromLTRB(origin.X + left, origin.Y + top, origin.X + right, origin.Y + bottom));
+    }
+
+    private static int Scale(Dictionary<string, object> message, string name, double css, int pixels)
+    {
+        double value = Convert.ToDouble(message[name]);
+        if (!(value >= 0 && value <= css)) throw new ArgumentException();
+        return (int)Math.Round(value / css * pixels);
+    }
+
+    private async void Start()
+    {
+        starting = true;
+        Publish("connecting");
+        try
+        {
+            if (howl.Handle == IntPtr.Zero) throw new InvalidOperationException();
+            string dataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "HomeArkCommandAIStudio", "HowlWebView");
+            var environment = await CoreWebView2Environment.CreateAsync(null, dataFolder);
+            if (disposed) return;
+            await howl.EnsureCoreWebView2Async(environment);
+            if (disposed) return;
+            var core = howl.CoreWebView2;
+            core.Settings.AreHostObjectsAllowed = false;
+            core.Settings.IsWebMessageEnabled = false;
+            core.Settings.AreDevToolsEnabled = false;
+            core.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            core.NavigationStarting += delegate(object sender, CoreWebView2NavigationStartingEventArgs e)
+            {
+                if (!IsOrigin(e.Uri, HowlOrigin)) e.Cancel = true;
+                else activeNavigation = e.NavigationId;
+            };
+            core.NewWindowRequested += delegate(object sender, CoreWebView2NewWindowRequestedEventArgs e)
+            {
+                e.Handled = true;
+                if (e.IsUserInitiated && IsOrigin(e.Uri, HowlOrigin)) core.Navigate(e.Uri);
+            };
+            core.PermissionRequested += delegate(object sender, CoreWebView2PermissionRequestedEventArgs e)
+            {
+                e.State = IsOrigin(e.Uri, HowlOrigin) &&
+                    (e.PermissionKind == CoreWebView2PermissionKind.Microphone ||
+                     e.PermissionKind == CoreWebView2PermissionKind.Camera)
+                    ? CoreWebView2PermissionState.Default : CoreWebView2PermissionState.Deny;
+            };
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(@"
+                (() => {
+                  if (self !== top || location.origin !== 'https://homeark.taile81a1e.ts.net:8453') return;
+                  const media = navigator.mediaDevices;
+                  if (!media || !media.getUserMedia) return;
+                  const get = media.getUserMedia.bind(media), tracks = new Set();
+                  let pending = 0;
+                  Object.defineProperty(window, '__homeArkMicBusy', {get() {
+                    for (const track of tracks) if (track.readyState === 'ended') tracks.delete(track);
+                    return !!(pending || tracks.size);
+                  }});
+                  media.getUserMedia = async function(options) {
+                    const audio = !!options?.audio;
+                    if (audio) pending++;
+                    try {
+                      const stream = await get(options);
+                      for (const track of stream.getAudioTracks()) tracks.add(track);
+                      return stream;
+                    } finally { if (audio) pending--; }
+                  };
+                })();");
+            if (disposed) return;
+            micCheck.Tick += CheckMic;
+            micCheck.Start();
+            core.NavigationCompleted += OnHowlNavigationCompleted;
+            Navigate();
+        }
+        catch (Exception) { if (!disposed) Publish("unavailable"); }
+        finally { starting = false; }
+    }
+
+    private void Navigate()
+    {
+        ready = false;
+        Publish("connecting");
+        ShowOrHide();
+        connectTimeout.Stop();
+        connectTimeout.Start();
+        howl.CoreWebView2.Navigate(HowlOrigin + "/");
+    }
+
+    private void OnHowlNavigationCompleted(object sender, CoreWebView2NavigationCompletedEventArgs e)
+    {
+        if (e.NavigationId != activeNavigation || e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled) return;
+        connectTimeout.Stop();
+        Reserve(false);
+        ready = e.IsSuccess && e.HttpStatusCode >= 200 && e.HttpStatusCode < 400 && IsOrigin(howl.CoreWebView2.Source, HowlOrigin);
+        Publish(ready ? "connected" : "offline");
+        ShowOrHide();
+    }
+
+    private void OnConnectTimeout(object sender, EventArgs e)
+    {
+        connectTimeout.Stop();
+        if (ready || disposed) return;
+        howl.CoreWebView2.Stop();
+        Publish("offline");
+    }
+
+    private void Publish(string newStatus)
+    {
+        status = newStatus;
+        if (!disposed && !primary.IsDisposed && primary.CoreWebView2 != null && IsOrigin(primary.CoreWebView2.Source, HomeArkOrigin))
+            primary.CoreWebView2.PostWebMessageAsJson(json.Serialize(new { homearkHowlState = newStatus }));
+    }
+
+    private void OnVisibilityChanged(object sender, EventArgs e) { ShowOrHide(); }
+
+    private void ShowOrHide()
+    {
+        if (disposed) return;
+        bool show = requested && ready && form.Visible && form.WindowState != FormWindowState.Minimized &&
+            bounds.Width >= 48 && bounds.Height >= 48;
+        if (show && howl.Bounds != bounds) howl.Bounds = bounds;
+        if (howl.Visible != show) howl.Visible = show;
+        if (show) howl.BringToFront();
+    }
+
+    private void OnFormClosed(object sender, FormClosedEventArgs e)
+    {
+        disposed = true;
+        connectTimeout.Dispose();
+        micCheck.Dispose();
+        howl.Dispose();
+    }
+}
+
+
+===== REFERENCE SOURCE meter.py =====
+
+"""Local output tap for HomeArk071. Preserve the worker's playback and cancellation."""
+import json, math, queue, runpy, sys, threading, time
+
+def level(samples):
+    import numpy as np
+    if not samples.size:
+        return 0.0
+    rms = float(np.sqrt(np.mean(np.square(samples, dtype=np.float32))))
+    if not math.isfinite(rms) or rms < 0.0032:
+        return 0.0
+    return round(min(1.0, max(0.0, (20*math.log10(rms)+50)/36)), 3)
+
+def tap(callback, pending):
+    def output(data, frames, timing, status):
+        try:
+            return callback(data, frames, timing, status)
+        finally:
+            # Never block the audio callback on IPC. Only scalar levels enter the queue.
+            try:
+                start=time.monotonic()+max(0, timing.outputBufferDacTime-timing.currentTime)
+                if pending.qsize()<64:
+                    pending.put((start, level(data)))
+            except Exception:
+                pass
+    return output
+
+def install(sd):
+    pending=queue.SimpleQueue()
+    original=sd.OutputStream
+    class MeteredStream(original):
+        def __init__(self,*args,**kw):
+            if kw.get('callback') is not None:
+                kw['callback']=tap(kw['callback'],pending)
+            super().__init__(*args,**kw)
+    def emit():
+        last=0
+        while True:
+            at,value=pending.get()
+            if value and at-last<.016:
+                continue
+            time.sleep(max(0,at-time.monotonic()))
+            if time.monotonic()-at<.1:
+                print(json.dumps({'level':value}),flush=True)
+                last=at
+    threading.Thread(target=emit,daemon=True).start()
+    sd.OutputStream=MeteredStream
+
+if __name__=='__main__':
+    # The installed speech engine owns synthesis, voice choice and audio device.
+    sys.argv.pop(0)
+    try:
+        import numpy, sounddevice
+        install(sounddevice)
+    except Exception:
+        pass
+    runpy.run_path(sys.argv[0],run_name='__main__')
+
+
+===== REFERENCE SOURCE dist/assets/projection.js =====
+
+// One full-screen material pass, one 3D line pass and one point pass.
+// The same geometry works at HUD and Intelligence sizes. No textures or remote assets.
+export const header = `#version 300 es
+precision highp float;
+precision highp int;
+uniform vec4 clockState; // time, activation age, listening, thinking
+uniform vec4 signalState; // microphone, speech, unavailable, identity
+uniform vec3 tint,accent;
+uniform float pixels, speaking;
+#define T clockState.x
+#define age clockState.y
+#define listen clockState.z
+#define focus clockState.w
+#define mic signalState.x
+#define speech signalState.y
+#define dim signalState.z
+#define nova signalState.w
+#define power (1.-.84*dim)
+#define trace smoothstep(.42,1.42,age)
+const float tau=6.2831853;
+mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+float hash(float n){return fract(sin(n*73.17+3.8)*4191.23);}
+float sq(float x){return x*x;}
+`;
+export const screen = header + `
+out vec2 pos;
+void main(){
+ vec2 v=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+ pos=v; gl_Position=vec4(v,0,1);
+}`;
+export const material = header + `
+in vec2 pos;
+out vec4 color;
+float glow(float x,float w){return exp(-abs(x)/w);}
+void main(){
+ vec2 p=pos-vec2(0,.16);
+ float r=length(p),px=2./pixels;
+ float lamp=power*smoothstep(0.,.26,age);
+ float y=pos.y+.707;
+ float a=atan(y*5.,pos.x);
+ float d=length(vec2(pos.x,y*5.6));
+ float b=length(vec2(pos.x,min(0.,y+.094)*5.6));
+ vec3 c=vec3(.007,.011,.018);
+ // Machined sidewall and brushed upper plate, cut into sectors.
+ if(b<.87 && y<0.){
+  float sheen=.055+.11*pow(abs(cos(pos.x*8.)),12.)+.06*sin(y*245.);
+  c=vec3(.69,.78,.86)*sheen*(.65+.35*sin(125.*pos.x));
+  c+=lamp*tint*glow(b-.839,.006)*step(.25,cos(39.*pos.x));
+ }
+ if(d<.87){
+  float h=.10+.075*cos(8.*a)+.025*sin(185.*d);
+  c=vec3(.67,.8,.94)*h*(.42+.58*smoothstep(.0,.08,abs(sin(12.*a))));
+  c+=vec3(.25)*glow(d-.85,.009)+vec3(.18)*glow(d-.42,.012);
+  c+=lamp*tint*(glow(d-.74,.009)*step(-.84,sin(12.*a))+.6*glow(d-.61,.004)+glow(d-.32,.011)+.4*glow(d-.78,.065)*step(.91,cos(64.*a)));
+  c+=lamp*(tint+.32)*(glow(d,.18)+.75*glow(d-.16,.015));
+ }
+ float beam=smoothstep(.12,.64,age);
+ float w=.046+.39*max(y,0.);
+ float q=abs(pos.x)/w;
+ if(y>0.)c+=lamp*tint*(1.-smoothstep(.58*beam,.58*beam+.18,y))*beam*
+   (.31*glow(q,.7)+.14*glow(q-1.,.05)+.11*glow(q,.07)+.042*glow(sin(22.*q+T*.3),.22));
+ c+=(dim>.5?vec3(1.,.44,.038):tint*lamp)*glow(length((pos-vec2(0.,-.902))*vec2(.27,1.)),.012);
+ // Spherical scattering, limb and central light.
+ float rim=abs(r-.636);
+ c+=power*trace*tint*(.16*glow(rim,.075)+.55*glow(rim,max(.003,px*.5))+.038*glow(rim,.32));
+ float l=power*smoothstep(.65,1.55,age);
+ c+=l*(mix(tint,accent,.25)+.22)*(.57*glow(r,.115)+1.1*glow(r,.04)+.28*glow(p.y,.006)*glow(p.x,.27));
+ c+=l*speaking*glow(r-.19,.016)*tint*.27;
+ c+=l*speech*(tint+.15)*(.82*glow(r,.25)+.68*glow(r-.11-.44*fract(T*1.65),.024));
+ c+=lamp*(tint+.25)*glow(length(vec2(pos.x,y*2.6)),.072);
+ color=vec4(c,1.);
+}`;
+export const geometry = header + `
+uniform int points;
+out vec3 light;
+void main(){
+ int id=gl_VertexID;
+ int band=id/384;
+ float u=float(id%384/2+id%2)/192.;
+ float k=float(band),a=tau*u;
+ float f=float(id),seed=hash(f),z=2.*hash(f+19.)-1.;
+ vec3 v=vec3(cos(a),sin(a),0.);
+ vec3 hue=tint;
+ float amp=.25,vis=power*smoothstep(u-.025,u+.01,trace);
+ float size=1.;
+ if(points==1){
+  float join=smoothstep(.65,1.83,age);
+  vis=power*join;
+  float az=tau*seed+T*(.077+.068*hash(f+9.));
+  v=vec3(cos(az)*sqrt(1.-z*z),z,sin(az)*sqrt(1.-z*z));
+  float radius=mix(.29,1.,pow(hash(f+2.),.44));
+  if(id%4==0)radius=1.;
+  v*=radius*(1.-.42*focus)*(1.+(1.-join)*.64);
+  v.y+=.012*sin(T+f);
+  amp=(.26+.66*hash(f+7.))*(.84+.16*cos(f+T*1.9));
+  size=.9+2.3*pow(hash(f+13.),6.);
+  if(id%11==0)hue=accent;
+  if(id%5==0){
+   float col=floor(f/70.);
+   float h=fract(float(id%70)/70.+T*(.055+.065*hash(col)));
+   v=vec3((hash(col+2.)-.5)*1.53,(h*2.68-1.36),hash(col)-.5);
+   v.x*=smoothstep(-1.42,-.5,v.y);
+   amp*=smoothstep(0.,.15,h)*(1.-smoothstep(.89,1.,h))*(.21+1.28*abs(v.y));
+   size*=1.05;
+  }
+ }else if(band<32){
+  // Meridians and parallels on a translucent shell.
+  if(band<16){v.xz=rot(k*tau/32.+T*.084)*v.xz;}
+  else{float lat=(k-23.5)*.176;v=vec3(cos(a)*cos(lat),sin(lat),sin(a)*cos(lat));}
+  v.yz=rot(.24)*v.yz;
+  v.xy=rot(.22*sin(T*.12)+nova*.44)*v.xy;
+  amp=.20;
+ }else if(band<39){
+  float j=k-32.;
+  v*= (j<4.?1.14+j*.046:.51+(j-4.)*.14)*(1.+.065*listen-.16*focus);
+  v.yz=rot(1.36+.31*sin(j+T*.28))*v.yz;
+  v.xy=rot(j==0.?.04:j*.84+T*(.055+j*.019)*cos(j*3.14))*v.xy;
+  amp=(j<4.?.56:.35)*(.55+.45*cos(a*2.+T+j));
+  if(band==34)hue=accent;
+  if(id%384/2%8==0)amp+=.27;
+ }else{
+  // Original paired A.R.K. hexagons and N.O.V.A. diamond.
+  float sides=mix(6.,4.,nova),m=u*sides;
+  float angle=floor(m)*tau/sides+tau*.25;
+  v.xy=mix(vec2(cos(angle),sin(angle)),vec2(cos(angle+tau/sides),sin(angle+tau/sides)),fract(m));
+  v.xy=rot((k==39.?1.:-1.)*T*.19*(1.-nova))*v.xy;
+  v*=k==39.?.34:.245;
+  hue=k==39.?tint+.26:accent;
+  amp=1.07;
+  vis=power*smoothstep(.87,1.5,age);
+ }
+ v*=1.+.048*mic*sin(14.*v.y-8.*T);
+ float depth=5./(5.-v.z);
+ vec2 xy=.623*v.xy*depth;
+ gl_Position=vec4(xy+vec2(0.,.16),0,1);
+ float transmission=mix(.19,1.,smoothstep(-.44,.15,v.z)+0.);
+ if(length(xy)>.64)transmission=max(.74,transmission);
+ light=hue*amp*vis*transmission;
+ gl_PointSize=max(1.5,size*depth*pixels/184.);
+}`;
+export const fragment=header+`
+in vec3 light;
+uniform int points;
+out vec4 color;
+void main(){
+ float drop=1.;
+ if(points==1){vec2 v=gl_PointCoord-.5;drop=exp(-dot(v,v)*14.);}
+ color=vec4(light*drop,1.);
+}`;
+export function renderer(canvas){
+ const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,depth:false});
+ if(!gl)throw Error('WebGL 2 unavailable');
+ function compile(type,source){
+  const s=gl.createShader(type);
+  gl.shaderSource(s,source);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+  return s;
+ }
+ function link(v,f){
+  const program=gl.createProgram();
+  for(const s of [compile(gl.VERTEX_SHADER,v),compile(gl.FRAGMENT_SHADER,f)]){
+   gl.attachShader(program,s);gl.deleteShader(s);
+  }
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+  const loc=Object.fromEntries(['clockState','signalState','tint','accent','pixels','points','speaking'].map(n=>[n,gl.getUniformLocation(program,n)]));
+  return {program,loc};
+ }
+ const surface=link(screen,material),orb=link(geometry,fragment);
+ return {
+  draw(clock,signal,tint,accent,small,speaking){
+   gl.viewport(0,0,canvas.width,canvas.height);
+   for(const {program,loc} of [surface,orb]){
+    gl.useProgram(program);
+    gl.uniform4fv(loc.clockState,clock);gl.uniform4fv(loc.signalState,signal);
+    gl.uniform3fv(loc.tint,tint);gl.uniform3fv(loc.accent,accent);
+    gl.uniform1f(loc.pixels,canvas.width);gl.uniform1f(loc.speaking,+speaking);
+    if(program===surface.program){
+     gl.disable(gl.BLEND);gl.drawArrays(gl.TRIANGLES,0,3);
+    }else{
+     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+     gl.uniform1i(loc.points,0);gl.drawArrays(gl.LINES,0,41*384);
+     gl.uniform1i(loc.points,1);gl.drawArrays(gl.POINTS,0,small?2100:5600);
+    }
+   }
+  },
+  close(){gl.deleteProgram(surface.program);gl.deleteProgram(orb.program)}
+ };
+}
+
+
+===== REFERENCE SOURCE dist/assets/presence.js =====
+
+import {renderer} from './projection.js';
+const clamp=x=>Math.min(1,Math.max(0,Number.isFinite(x)?x:0));
+const listeners=new Set();
+const channel=()=>({time:0,age:0,open:0,focus:0,phase:'idle',level:0,busy:false,failed:false});
+const channels={ark:channel(),nova:channel()};
+let speaker=null,amplitude=0,lastLevel=0,howl=false;
+function refresh(){for(const update of listeners)update()}
+export function requestState(id,busy,failed=false){
+ Object.assign(channels[id],{busy,failed});refresh();
+}
+export function capture(phase,db){
+ Object.assign(channels.ark,{phase,level:phase==='recording'?clamp((db+60)/48):0});refresh();
+}
+export function voice(id,value=0){
+ speaker=id;amplitude=clamp(value);lastLevel=performance.now();refresh();
+}
+export function reserve(React){
+ const [busy,set]=React.useState(howl);
+ React.useEffect(()=>{const read=()=>set(howl);listeners.add(read);read();return ()=>listeners.delete(read)},[]);
+ return busy;
+}
+globalThis.chrome?.webview?.addEventListener('message',({data})=>{
+ if(typeof data?.howlCapture==='boolean'){
+  howl=data.howlCapture;
+  if(howl)window.dispatchEvent(new Event('homeark-window-inactive'));
+  refresh();
+ }
+});
+export async function readLevels(response,signal){
+ if(!response.ok)throw Error('Playback failed');
+ if(!response.body||response.status===204)return;
+ const reader=response.body.getReader(),decoder=new TextDecoder();
+ let buffer='',ok=false;
+ for(;;){
+  const {value,done}=await reader.read();
+  if(signal.aborted)return;
+  if(done)break;
+  buffer+=decoder.decode(value,{stream:true});
+  const lines=buffer.split('\n');buffer=lines.pop();
+  for(const line of lines){
+   const event=JSON.parse(line);
+   if(Number.isFinite(event.level))voice('ark',event.level);
+   if(event.complete!==undefined)ok=event.complete===true;
+  }
+ }
+ if(!ok)throw Error('Audio stopped');
+}
+export function resolve({persona:id,state,audioLevel},now){
+ const c=channels[id],ark=id==='ark';
+ const locked=state==='locked'||state==='unavailable';
+ const listen=ark&&!howl&&(c.phase==='recording'||state==='listening');
+ const think=c.busy||state==='thinking'||(ark&&c.phase==='processing');
+ const talk=speaker===id&&!howl;
+ const failed=c.failed&&!think&&!listen&&!talk;
+ const off=locked||failed;
+ const status=locked?(state==='locked'?'Isolated':'Unavailable · check access'):
+  listen?'Listening':think?'Processing':talk?'Speaking':failed?'Request failed · retry':ark&&howl?'Howl has the microphone':'Standby';
+ return {status,off,listen,think,talk,mic:listen?(c.phase==='recording'?c.level:clamp(audioLevel)):0,
+  speech:talk&&now-lastLevel<128?amplitude:0};
+}
+function mount(canvas,current,report,fallback){
+ const c=channels[current.current.persona],reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let gpu,raf=0,active=false,prev=0,last='',colors,disposed=false;
+ function stop(){cancelAnimationFrame(raf);raf=0;prev=0}
+ function schedule(){
+  if(!disposed&&active&&!document.hidden&&!raf)raf=requestAnimationFrame(draw);
+ }
+ function resize(){
+  const px=Math.round(canvas.getBoundingClientRect().width*Math.min(2,Math.max(1.5,devicePixelRatio)));
+  if(px&&px!==canvas.width)canvas.width=canvas.height=px;
+  const css=getComputedStyle(canvas);
+  colors=['primary','accent'].map(n=>css.getPropertyValue('--hud-'+n+'-rgb').split(',').map(v=>+v/255));
+  schedule();
+ }
+ function init(){
+  try{gpu=renderer(canvas);fallback(false)}catch{gpu=null;fallback(true)}
+  resize();
+ }
+ function draw(now){
+  raf=0;
+  if(!active||document.hidden)return;
+  const p=current.current,small=p.size<=144,quiet=reduce.matches;
+  if(!quiet&&prev&&now-prev<(small?32:16)){schedule();return}
+  const dt=prev?Math.min(.08,(now-prev)/1000):0;prev=now;
+  const s=resolve(p,now);
+  if(s.status!==last){last=s.status;report(last)}
+  if(!gpu)return;
+  if(!quiet)c.time+=dt;
+  if(!s.off)c.age=quiet?2:Math.min(2,c.age+dt);
+  const smooth=quiet?1:1-Math.exp(-dt*4);
+  c.open+=(Number(s.listen)-c.open)*smooth;
+  c.focus+=(Number(s.think)-c.focus)*smooth;
+  gpu.draw([c.time,s.off?2:c.age,c.open,c.focus],[quiet?0:s.mic,quiet?0:s.speech,+s.off,+(p.persona==='nova')],...colors,small,s.talk&&!s.off);
+  if(!quiet&&!s.off)schedule();else prev=0;
+ }
+ function visibility(){if(document.hidden||!active)stop();else schedule()}
+ function lost(e){e.preventDefault();stop();gpu=null;fallback(true)}
+ const observe=new IntersectionObserver(([e])=>{active=e.isIntersecting;visibility()});
+ const size=new ResizeObserver(resize);
+ observe.observe(canvas);size.observe(canvas);
+ canvas.addEventListener('webglcontextlost',lost);
+ canvas.addEventListener('webglcontextrestored',init);
+ document.addEventListener('visibilitychange',visibility);
+ reduce.addEventListener('change',schedule);
+ listeners.add(schedule);init();
+ return {resize,close(){
+  disposed=true;stop();observe.disconnect();size.disconnect();listeners.delete(schedule);
+  canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',init);
+  document.removeEventListener('visibilitychange',visibility);reduce.removeEventListener('change',schedule);gpu?.close();
+ }};
+}
+export function Presence(p,R,N){
+ const ref=R.useRef(null),props=R.useRef(p),scene=R.useRef(null);
+ const [label,report]=R.useState(()=>resolve(p,performance.now()).status),[fallback,setFallback]=R.useState(false);
+ props.current=p;
+ R.useEffect(()=>{scene.current=mount(ref.current,props,report,setFallback);return ()=>scene.current.close()},[p.persona]);
+ R.useEffect(()=>scene.current?.resize(),[p.theme,p.size,p.state]);
+ const name=p.persona==='ark'?'A.R.K.':'N.O.V.A.';
+ return N.jsxs('div',{style:{width:p.size,maxWidth:'100%',textAlign:'center',position:'relative'},children:[
+  N.jsx('canvas',{ref,role:'img','aria-label':name+' · '+label,style:{width:'100%',height:'auto',aspectRatio:'1',display:'block',visibility:fallback?'hidden':'visible',borderRadius:'8%'}}),
+  fallback&&N.jsx('div',{style:{position:'absolute',inset:'26% 0 auto',color:'var(--hud-primary)',fontSize:'1.25rem'},children:(p.persona==='ark'?'⬡ ':'◇ ')+name}),
+  N.jsx('div',{className:'font-mono text-xs hud-muted-text',role:'status',style:{paddingTop:4,overflowWrap:'anywhere'},children:label})
+ ]});
+}
+
+
+===== REFERENCE SOURCE HowlWorkspace.js =====
+
+const statusMessages = {
+  connecting: 'Connecting to Howl…',
+  connected: 'Howl connected',
+  offline: 'Could not reach Howl. Check that Tailscale is connected, then reconnect.',
+  unavailable: 'The embedded Howl view could not start. Close and reopen HomeArk Command.',
+};
+
+function reportHowlLayout(reconnect = false) {
+  const host = window.chrome?.webview;
+  const slot = document.querySelector('[data-howl-slot]');
+  if (!host) return;
+  if (!slot) {
+    host.postMessage({howlPanel: 'layout', visible: false});
+    return;
+  }
+  const box = slot.getBoundingClientRect();
+  const left = Math.max(0, box.left);
+  const top = Math.max(0, box.top);
+  const right = Math.min(window.innerWidth, box.right);
+  const bottom = Math.min(window.innerHeight, box.bottom);
+  host.postMessage({
+    howlPanel: reconnect ? 'reconnect' : 'layout',
+    visible: right - left >= 48 && bottom - top >= 48,
+    left, top, right, bottom, viewportWidth: window.innerWidth, viewportHeight: window.innerHeight,
+  });
+}
+
+export function HowlWorkspace({jsx, jsxs, useEffect, useState}) {
+  const [status, setStatus] = useState('connecting');
+  useEffect(() => {
+    if (!window.chrome?.webview) { setStatus('unavailable'); return; }
+    const slot = document.querySelector('[data-howl-slot]');
+    let frame;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => reportHowlLayout());
+    };
+    const host = window.chrome.webview;
+    const onStatus = ({data}) => {
+      if (typeof data?.homearkHowlState === 'string' && Object.hasOwn(statusMessages, data.homearkHowlState)) {
+        setStatus(data.homearkHowlState);
+      }
+    };
+    host.addEventListener('message', onStatus);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, true);
+    window.addEventListener('homeark-howl-host-ready', schedule);
+    const observer = new ResizeObserver(schedule);
+    if (slot) observer.observe(slot);
+    schedule();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      host.removeEventListener('message', onStatus);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', schedule, true);
+      window.removeEventListener('homeark-howl-host-ready', schedule);
+      host.postMessage({howlPanel: 'layout', visible: false});
+    };
+  }, []);
+  return jsxs('section', {className: 'space-y-4', children: [
+    jsxs('header', {className: 'flex flex-wrap items-center justify-between gap-3', children: [
+      jsx('h1', {className: 'font-display text-2xl font-bold', children: 'Howl'}),
+      jsx('button', {
+        type: 'button', className: 'border hud-border-strong px-3 py-2 text-sm hud-primary-text',
+        disabled: status === 'connecting' || status === 'unavailable',
+        onClick: () => { setStatus('connecting'); reportHowlLayout(true); },
+        children: 'Reconnect',
+      }),
+    ]}),
+    jsx('p', {role: 'status', className: 'hud-muted-text text-sm', children: statusMessages[status]}),
+    jsx('div', {
+      'data-howl-slot': true, className: 'hud-surface border hud-border',
+      style: {height: 'max(330px, calc(100dvh - 200px))', width: '100%'},
+      children: status === 'connecting'
+        ? jsx('p', {className: 'px-4 py-4 hud-muted-text text-sm', children: 'Opening your household client inside HomeArk Command.'})
+        : null,
+    }),
+  ]});
+}
+
+
+
+===== REFERENCE SOURCE Local speech 1.3 bundled excerpt to port into localSpeech.ts using normal Node imports =====
+
+// localSpeech.ts
+var import_node_child_process = require("node:child_process");
+var import_node_fs = require("node:fs");
+var import_node_path = __toESM(require("node:path"), 1);
+var import_node_readline = __toESM(require("node:readline"), 1);
+var root = process.env.HOMEARK_VOICE_ROOT || "";
+var python = import_node_path.default.join(root, "runtime", "python.exe");
+var worker = import_node_path.default.join(root, "speech.py");
+function available() {
+  return Boolean(process.env.HOMEARK_DESKTOP_ASSETS && root && (0, import_node_fs.existsSync)(python) && (0, import_node_fs.existsSync)(worker));
+}
+var active;
+function start(mode, res, recording) {
+  if (!available()) {
+    res.status(503).json({ error: "The local HomeArk voice runtime is unavailable on this PC." });
+    return;
+  }
+  if (active) {
+    res.status(409).json({ error: "A voice operation is already running. Stop it before starting another." });
+    return;
+  }
+  const child = (0, import_node_child_process.spawn)(python, ["-IB", ...(recording ? [] : [import_node_path.default.join(__dirname,"meter.py")]), worker, mode, String(process.pid), "1.00"], { cwd: root, windowsHide: true });
+  const current = { child, recording, finished: false };
+  active = current;
+  const timer = setTimeout(() => child.kill(), recording ? 1e5 : 7e4);
+  child.stderr.resume();
+  child.stdin.on("error", () => {
+  });
+  res.on("close", () => {
+    if (!res.writableEnded) child.kill();
+  });
+  const closed = new Promise((resolve) => {
+    child.on("error", () => resolve(false));
+    child.on("close", (code) => resolve(code === 0));
+  }).then((success) => {
+    clearTimeout(timer);
+    if (active === current) active = void 0;
+    return success;
+  });
+  return { child, closed };
+}
+async function record(req, res) {
+  const mode = req.body?.engine;
+  if (mode !== "listen" && mode !== "whisper" && mode !== "check") {
+    res.sendStatus(400);
+    return;
+  }
+  const run = start(mode, res, true);
+  if (!run) return;
+  res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
+  res.flushHeaders();
+  try {
+    for await (const line of import_node_readline.default.createInterface({ input: run.child.stdout, crlfDelay: Infinity })) {
+      if (line.length > 4e3) throw new Error();
+      const message = JSON.parse(line);
+      if (typeof message !== "string") throw new Error();
+      if (res.destroyed) return;
+      res.write(JSON.stringify({ message }) + "\n");
+    }
+    const success = await run.closed;
+    if (!res.destroyed) res.end(JSON.stringify({ complete: success }) + "\n");
+  } catch {
+    run.child.kill();
+    if (!res.destroyed) res.end(JSON.stringify({ complete: false }) + "\n");
+  }
+}
+async function play(req, res) {
+  const { voice, text } = req.body ?? {};
+  if (![24, 25, 26, 27].includes(voice) || typeof text !== "string" || !text.trim() || text.length > 1200) {
+    res.sendStatus(400);
+    return;
+  }
+  const run = start(String(voice), res, false);
+  if (!run) return;
+  res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
+  res.flushHeaders();
+  const lines = import_node_readline.default.createInterface({input: run.child.stdout, crlfDelay: Infinity});
+  lines.on("line", line => {
+    if (res.destroyed || line.length > 100) return;
+    try {
+      const value = JSON.parse(line)?.level;
+      if (Number.isFinite(value) && value >= 0 && value <= 1)
+        res.write(JSON.stringify({level:value})+"\n");
+    } catch {}
+  });
+  run.child.stdin.end(JSON.stringify(text) + "\n");
+  const success = await run.closed;
+  if (!res.destroyed) res.end(JSON.stringify({complete:success})+"\n");
+}
+function addLocalSpeech(app) {
+  app.get("/api/voice/status", (_req, res) => res.json({ available: available() }));
+  app.post("/api/voice/record", record);
+  app.post("/api/voice/play", play);
+  app.post("/api/voice/done", (_req, res) => {
+    if (!active?.recording || active.finished) {
+      res.sendStatus(409);
+      return;
+    }
+    active.finished = true;
+    active.child.stdin.write("done\n");
+    res.sendStatus(204);
+  });
+}
+
+

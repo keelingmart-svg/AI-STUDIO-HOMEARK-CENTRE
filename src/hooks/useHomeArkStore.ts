@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {createInitialConfig, DEFAULT_SERVICES} from '../data/homearkDefaults';
 import type {
   AuditEntry,
@@ -6,6 +6,8 @@ import type {
   ConfigCheckpoint,
   HomeArkConfigState,
   HomeArkService,
+  ProbeProgressState,
+  ProbeStatus,
   SystemRuntimeStatus,
 } from '../types/homeark';
 
@@ -32,15 +34,19 @@ export function useHomeArkStore() {
     const saved = readJson<Partial<HomeArkConfigState> | null>(CONFIG_KEY, null);
     if (!saved) return base;
     const today = new Date().toISOString().slice(0, 10);
+
+    // Preserve existing service IDs and user overrides, while filling newly supplied saved defaults
     const mergedServices: HomeArkService[] = DEFAULT_SERVICES.map((def) => {
       const existing = saved.services?.find((s) => s.id === def.id);
-      return existing
-        ? {
-            ...def,
-            url: existing.url || def.url,
-          }
-        : def;
+      if (!existing) return def;
+      const effectiveUrl = existing.url || def.url;
+      return {
+        ...def,
+        url: effectiveUrl,
+        probeable: def.probeable,
+      };
     });
+
     const budget = saved.novaBudget
       ? saved.novaBudget.lastResetDate === today
         ? saved.novaBudget
@@ -50,12 +56,27 @@ export function useHomeArkStore() {
     return {
       ...base,
       ...saved,
+      // Keep strict Cloud Isolation ON by default across cold launches
+      cloudIsolationEngaged: true,
+      novaExplicitlyAuthorized: false,
       arkProfiles: {...base.arkProfiles, ...(saved.arkProfiles || {})},
-      voice: {...base.voice, ...(saved.voice || {})},
+      voice: {
+        ...base.voice,
+        ...(saved.voice || {}),
+        arkVoiceId:
+          typeof saved.voice?.arkVoiceId === 'number' &&
+          [24, 25, 26, 27].includes(saved.voice.arkVoiceId)
+            ? saved.voice.arkVoiceId
+            : 24,
+        trialRecognizer: saved.voice?.trialRecognizer === 'whisper' ? 'whisper' : 'listen',
+      },
       novaBudget: budget,
       services: mergedServices,
       howlVerification: saved.howlVerification || base.howlVerification,
-      verificationGates: saved.verificationGates || base.verificationGates,
+      verificationGates: base.verificationGates.map((g) => {
+        const hit = saved.verificationGates?.find((sg) => sg.id === g.id);
+        return hit ? {...g, status: hit.status} : g;
+      }),
     };
   });
 
@@ -72,7 +93,7 @@ export function useHomeArkStore() {
         timestamp: new Date().toISOString(),
         actor: 'Policy Engine',
         actionId: 'boot_policy',
-        summary: 'HomeArk Command initialized with Cloud Isolation ENGAGED and zero simulated telemetry.',
+        summary: 'HomeArk Command initialized with Cloud Isolation ENGAGED and live probe startup.',
         outcome: 'allowed',
       },
     ])
@@ -82,13 +103,24 @@ export function useHomeArkStore() {
   );
   const [runtimeStatus, setRuntimeStatus] = useState<SystemRuntimeStatus | null>(null);
   const [isProbing, setIsProbing] = useState(false);
+  const [probeProgress, setProbeProgress] = useState<ProbeProgressState>({
+    running: false,
+    total: 0,
+    completed: 0,
+    lastCheckedAt: null,
+    lastError: null,
+  });
+
+  const probeAbortRef = useRef<AbortController | null>(null);
+  const servicesRef = useRef(config.services);
+  servicesRef.current = config.services;
 
   // Sync Datapad theme attribute onto <html>
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', config.theme);
   }, [config.theme]);
 
-  // Persist isolated stores
+  // Persist isolated stores (preserving previous settings)
   useEffect(() => {
     try {
       localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
@@ -129,20 +161,6 @@ export function useHomeArkStore() {
     }
   }, [checkpoints]);
 
-  // Fetch factual runtime status from Express local integration layer
-  useEffect(() => {
-    let active = true;
-    fetch('/api/system/status')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: SystemRuntimeStatus | null) => {
-        if (active && data) setRuntimeStatus(data);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
   const appendAudit = useCallback(
     (entry: Omit<AuditEntry, 'id' | 'timestamp'>) => {
       const next: AuditEntry = {
@@ -155,11 +173,22 @@ export function useHomeArkStore() {
     []
   );
 
-  // Run genuine live probes against configured probeable HomeArk endpoints
+  const cancelProbes = useCallback(() => {
+    if (probeAbortRef.current) {
+      probeAbortRef.current.abort();
+      probeAbortRef.current = null;
+    }
+  }, []);
+
+  // Run genuine live probes against fixed server-side allowlisted service IDs with cancellation
   const runLiveProbes = useCallback(
     async (serviceIds?: string[], actor: AuditEntry['actor'] = 'Operator') => {
-      setIsProbing(true);
-      const targets = config.services.filter(
+      probeAbortRef.current?.abort();
+      const controller = new AbortController();
+      probeAbortRef.current = controller;
+
+      const currentServices = servicesRef.current;
+      const targets = currentServices.filter(
         (s) => s.probeable && (!serviceIds || serviceIds.includes(s.id))
       );
 
@@ -168,30 +197,45 @@ export function useHomeArkStore() {
         return [];
       }
 
+      setIsProbing(true);
+      setProbeProgress({
+        running: true,
+        total: targets.length,
+        completed: 0,
+        lastCheckedAt: null,
+        lastError: null,
+      });
+
       setConfig((prev) => ({
         ...prev,
         services: prev.services.map((s) =>
-          targets.some((t) => t.id === s.id) ? {...s, status: 'probing', detail: 'Probing endpoint...'} : s
+          targets.some((t) => t.id === s.id)
+            ? {...s, status: 'probing', detail: 'Checking endpoint...'}
+            : s
         ),
       }));
 
       try {
         const resp = await fetch('/api/probe', {
           method: 'POST',
+          signal: controller.signal,
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({
-            targets: targets.map((t) => ({id: t.id, url: t.url, timeoutMs: 2500})),
+            ids: targets.map((t) => t.id),
+            timeoutMs: 4000,
           }),
         });
 
         if (!resp.ok) {
-          throw new Error(`Probe proxy returned HTTP ${resp.status}`);
+          throw new Error(`Probe endpoint returned HTTP ${resp.status}`);
         }
 
         const payload = (await resp.json()) as {
+          checkedAt: string;
+          isDesktopRuntime?: boolean;
           results: Array<{
             id: string;
-            status: 'online' | 'unreachable' | 'blocked';
+            status: ProbeStatus;
             httpStatus: number | null;
             latencyMs: number | null;
             checkedAt: string;
@@ -219,45 +263,102 @@ export function useHomeArkStore() {
         }));
 
         const onlineCount = payload.results.filter((r) => r.status === 'online').length;
+        const requiresDesktop = payload.results.every(
+          (r) => r.errorCode === 'REQUIRES_WINDOWS_DESKTOP'
+        );
+
+        setProbeProgress({
+          running: false,
+          total: targets.length,
+          completed: payload.results.length,
+          lastCheckedAt: payload.checkedAt,
+          lastError: requiresDesktop ? 'Requires Windows desktop' : null,
+        });
+
         appendAudit({
           actor,
           actionId: 'run_diagnostics',
-          summary: `Probed ${payload.results.length} HomeArk endpoint(s): ${onlineCount} reachable, ${
-            payload.results.length - onlineCount
-          } unreachable/blocked.`,
+          summary: requiresDesktop
+            ? `Startup/manual check: ${payload.results.length} private HomeArk route(s) require Windows desktop.`
+            : `Checked ${payload.results.length} HomeArk endpoint(s): ${onlineCount} reachable, ${
+                payload.results.length - onlineCount
+              } offline/attention.`,
           outcome: 'allowed',
         });
 
         setIsProbing(false);
         return payload.results;
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Probe request failed';
+        const aborted = controller.signal.aborted;
+        const msg = aborted
+          ? 'Connection check cancelled.'
+          : err instanceof Error
+            ? err.message
+            : 'Probe request failed';
         setConfig((prev) => ({
           ...prev,
           services: prev.services.map((s) =>
             targets.some((t) => t.id === s.id)
               ? {
                   ...s,
-                  status: 'unreachable',
+                  status: aborted ? 'unverified' : 'unreachable',
                   checkedAt: new Date().toISOString(),
-                  errorCode: 'BRIDGE_ERROR',
+                  errorCode: aborted ? 'CANCELLED' : 'BRIDGE_ERROR',
                   detail: msg,
                 }
               : s
           ),
         }));
-        appendAudit({
-          actor,
-          actionId: 'run_diagnostics',
-          summary: `Live probe failed: ${msg}`,
-          outcome: 'denied',
-        });
+        setProbeProgress((prev) => ({
+          ...prev,
+          running: false,
+          lastCheckedAt: new Date().toISOString(),
+          lastError: msg,
+        }));
+        if (!aborted) {
+          appendAudit({
+            actor,
+            actionId: 'run_diagnostics',
+            summary: `Live check failed: ${msg}`,
+            outcome: 'denied',
+          });
+        }
         setIsProbing(false);
         return [];
+      } finally {
+        if (probeAbortRef.current === controller) {
+          probeAbortRef.current = null;
+        }
       }
     },
-    [config.services, appendAudit]
+    [appendAudit]
   );
+
+  // Automatic startup runtime check + connection verification (Section 3 & 4)
+  useEffect(() => {
+    let active = true;
+    const startupController = new AbortController();
+
+    fetch('/api/system/status', {signal: startupController.signal})
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: SystemRuntimeStatus | null) => {
+        if (active && data) {
+          setRuntimeStatus(data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) {
+          void runLiveProbes(undefined, 'Policy Engine');
+        }
+      });
+
+    return () => {
+      active = false;
+      startupController.abort();
+      probeAbortRef.current?.abort();
+    };
+  }, [runLiveProbes]);
 
   const createCheckpoint = useCallback(
     (label: string) => {
@@ -266,9 +367,8 @@ export function useHomeArkStore() {
         label: label.trim() || `Checkpoint ${new Date().toLocaleTimeString('en-GB')}`,
         createdAt: new Date().toISOString(),
         theme: config.theme,
-        ollamaBridgeUrl: config.ollamaBridgeUrl,
         cloudIsolationEngaged: config.cloudIsolationEngaged,
-        arkProfiles: {...config.arkProfiles},
+        arkVoiceId: config.voice.arkVoiceId ?? 24,
         serviceUrls: Object.fromEntries(config.services.map((s) => [s.id, s.url])),
       };
       setCheckpoints((prev) => [snap, ...prev].slice(0, 25));
@@ -290,15 +390,16 @@ export function useHomeArkStore() {
       setConfig((prev) => ({
         ...prev,
         theme: target.theme,
-        ollamaBridgeUrl: target.ollamaBridgeUrl,
         cloudIsolationEngaged: target.cloudIsolationEngaged,
-        novaExplicitlyAuthorized: target.cloudIsolationEngaged ? false : prev.novaExplicitlyAuthorized,
-        arkProfiles: {...target.arkProfiles},
+        novaExplicitlyAuthorized: target.cloudIsolationEngaged
+          ? false
+          : prev.novaExplicitlyAuthorized,
+        voice: {...prev.voice, arkVoiceId: target.arkVoiceId ?? 24},
         services: prev.services.map((s) => ({
           ...s,
-          url: target.serviceUrls[s.id] || s.url,
+          url: target.serviceUrls[s.id] ?? s.url,
           status: 'unverified',
-          detail: 'Endpoint restored from checkpoint — awaiting fresh probe.',
+          detail: 'Restored from checkpoint — awaiting fresh check.',
         })),
       }));
       appendAudit({
@@ -315,7 +416,7 @@ export function useHomeArkStore() {
 
   const exportBackupJson = useCallback(() => {
     const payload = {
-      schemaVersion: 'homeark-command-v1',
+      schemaVersion: 'homeark-command-v1.4',
       exportedAt: new Date().toISOString(),
       config,
       checkpoints,
@@ -345,19 +446,14 @@ export function useHomeArkStore() {
           ? {
               ...s,
               url: trimmed,
-              probeable:
-                s.embedPolicy !== 'vault-restricted' &&
-                s.embedPolicy !== 'native-local' &&
-                /^https?:\/\//i.test(trimmed),
-              localRef: trimmed ? 'Operator Configured Endpoint' : 'Endpoint Not Yet Configured',
               status: 'unverified',
               httpStatus: null,
               latencyMs: null,
               checkedAt: null,
-              errorCode: trimmed ? null : 'ENDPOINT_UNCONFIGURED',
+              errorCode: trimmed ? null : 'NO_URL_ASSIGNED',
               detail: trimmed
-                ? 'Endpoint updated — click Verify Live to probe.'
-                : 'Enter your verified HomeArk URL before probing.',
+                ? 'Saved override updated (server-side checks resolve allowlisted profile).'
+                : 'No URL assigned.',
             }
           : s
       ),
@@ -379,7 +475,9 @@ export function useHomeArkStore() {
     exportBackupJson,
     runtimeStatus,
     isProbing,
+    probeProgress,
     runLiveProbes,
+    cancelProbes,
     updateServiceUrl,
   };
 }
